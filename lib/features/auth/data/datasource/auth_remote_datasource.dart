@@ -7,29 +7,28 @@ import '../../../../core/network/response/api_resposne.dart';
 import '../models/login_response_model.dart';
 
 class AuthRemoteDataSource {
+  final ApiClient apiClient;
+
+  AuthRemoteDataSource(this.apiClient);
+
   Future<ApiResponse<LoginResponseModel>> login({
     required String email,
     required String password,
   }) async {
     try {
-      final Response response = await ApiClient.instance.post(
+      final Response response = await apiClient.dio.post(
         ApiConstants.login,
-        data: {
-          "email": email,
-          "password": password,
-        },
+        data: {"email": email, "password": password},
       );
 
       return ApiResponse<LoginResponseModel>.fromJson(
         response.data,
-            (json) => LoginResponseModel.fromJson(json),
+        (json) => LoginResponseModel.fromJson(json),
       );
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     } catch (_) {
-      throw ApiException(
-        "Something went wrong.",
-      );
+      throw ApiException("Something went wrong.");
     }
   }
 }

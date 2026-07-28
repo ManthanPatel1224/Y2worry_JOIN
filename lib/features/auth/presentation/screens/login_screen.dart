@@ -7,7 +7,7 @@ import '../../../../widgets/app_toast.dart';
 import '../../../../widgets/custom_text_field.dart';
 import '../../../../widgets/primary_button.dart';
 import '../../../../widgets/social_button.dart';
-import '../controller/auth_controller.dart';
+import '../viewmodels/auth_viewModel.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -53,7 +53,7 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    final authController = context.read<AuthController>();
+    final authController = context.read<AuthViewModel>();
 
     final success = await authController.login(
       email: email,
@@ -187,7 +187,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 SizedBox(height: AppSize.h(26)),
 
-                Consumer<AuthController>(
+                Consumer<AuthViewModel>(
                   builder: (
                       context,
                       controller,

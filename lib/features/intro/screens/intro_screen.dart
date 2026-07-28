@@ -5,7 +5,7 @@ import 'package:y_to_worry_join/features/intro/screens/widgets/intro_next_button
 import 'package:y_to_worry_join/features/intro/screens/widgets/intro_page.dart';
 
 import '../../../../core/utils/app_size.dart';
-import '../controller/intro_controller.dart';
+import '../viewmodels/intro_viewModel.dart';
 
 class IntroScreen extends StatelessWidget {
   const IntroScreen({super.key});
@@ -14,7 +14,7 @@ class IntroScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     AppSize.init(context);
 
-    return Consumer<IntroController>(
+    return Consumer<IntroViewModel>(
       builder: (context, controller, child) {
         return Scaffold(
           body: SafeArea(

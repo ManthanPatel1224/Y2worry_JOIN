@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../services/splash_services.dart';
 
+class SplashViewModel extends ChangeNotifier {
+  final SplashService _service;
 
-class SplashProvider extends ChangeNotifier {
-  final SplashService _service = SplashService();
+  SplashViewModel(this._service);
 
   bool _isLoading = true;
 

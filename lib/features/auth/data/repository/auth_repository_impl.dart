@@ -1,14 +1,15 @@
 import '../../../../core/network/response/api_resposne.dart';
-import '../../../../core/storage/local_storage.dart';
+import '../../../../core/services/local_storage_service.dart';
 import '../datasource/auth_remote_datasource.dart';
 import '../models/login_response_model.dart';
 import 'auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  final AuthRemoteDataSource _remoteDataSource =
-  AuthRemoteDataSource();
+  final AuthRemoteDataSource _remoteDataSource;
+  final LocalStorageService _localStorage;
 
-  @override
+  AuthRepositoryImpl(this._remoteDataSource, this._localStorage);
+
   Future<ApiResponse<LoginResponseModel>> login({
     required String email,
     required String password,
@@ -18,15 +19,9 @@ class AuthRepositoryImpl implements AuthRepository {
       password: password,
     );
 
-    /// Save Token
-    await LocalStorageService.instance.saveToken(
-      response.data!.accessToken,
-    );
+    await _localStorage.saveToken(response.data!.accessToken);
 
-    /// Save User
-    await LocalStorageService.instance.saveUser(
-      response.data!.user.toJson(),
-    );
+    await _localStorage.saveUser(response.data!.user.toJson());
 
     return response;
   }

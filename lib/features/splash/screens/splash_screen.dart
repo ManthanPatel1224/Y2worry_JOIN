@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/utils/app_size.dart';
-import '../controller/splash_provider.dart';
+import '../viewmodels/splash_viewModel.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -54,7 +54,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _initialize() async {
     final provider =
-    context.read<SplashProvider>();
+    context.read<SplashViewModel>();
 
     final route =
     await provider.initializeApp();

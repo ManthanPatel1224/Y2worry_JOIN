@@ -1,21 +1,21 @@
-import '../../../core/storage/local_storage.dart';
+import '../../../core/services/local_storage_service.dart';
 import '../../../routes/app_route.dart';
 
 class SplashService {
-  Future<String> getInitialRoute() async {
-    await Future.delayed(
-      const Duration(seconds: 2),
-    );
+  final LocalStorageService _localStorage;
 
-    final storage = LocalStorageService.instance;
+  SplashService(this._localStorage);
+
+  Future<String> getInitialRoute() async {
+    await Future.delayed(const Duration(seconds: 2));
 
     /// First App Launch
-    if (storage.isFirstLaunch) {
+    if (_localStorage.isFirstLaunch) {
       return AppRoutes.intro;
     }
 
     /// Already Logged In
-    if (storage.isLoggedIn) {
+    if (_localStorage.isLoggedIn) {
       return AppRoutes.main;
     }
 

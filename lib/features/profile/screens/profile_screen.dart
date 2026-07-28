@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/utils/app_size.dart';
-import '../../../routes/app_route.dart';
-import '../../auth/presentation/controller/auth_controller.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/profile_info_card.dart';
 import '../widgets/profile_manu_section.dart';

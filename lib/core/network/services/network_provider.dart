@@ -6,29 +6,28 @@ import 'package:flutter/material.dart';
 import 'network_service.dart';
 
 class NetworkProvider extends ChangeNotifier {
+  final NetworkService _networkService;
+
   bool _isConnected = true;
 
   bool get isConnected => _isConnected;
 
-  StreamSubscription? _subscription;
+  StreamSubscription<List<ConnectivityResult>>? _subscription;
 
-  NetworkProvider() {
+  NetworkProvider(this._networkService) {
     _initialize();
   }
 
   Future<void> _initialize() async {
-    _isConnected = await NetworkService.instance.isConnected();
+    _isConnected = await _networkService.isConnected();
 
     notifyListeners();
 
-    _subscription = NetworkService.instance.onConnectivityChanged.listen((
-        result,
-        ) {
+    _subscription = _networkService.onConnectivityChanged.listen((result) {
       final connected = !result.contains(ConnectivityResult.none);
 
       if (_isConnected != connected) {
         _isConnected = connected;
-
         notifyListeners();
       }
     });

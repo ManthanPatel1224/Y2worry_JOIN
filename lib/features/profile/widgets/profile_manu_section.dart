@@ -5,14 +5,14 @@ import 'package:y_to_worry_join/features/profile/widgets/profile_logout_dailog.d
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/app_size.dart';
 import '../../../routes/app_route.dart';
-import '../../auth/presentation/controller/auth_controller.dart';
+import '../../auth/presentation/viewmodels/auth_viewModel.dart';
 import 'profile_menu_tile.dart';
 
 class ProfileMenuSection extends StatelessWidget {
   const ProfileMenuSection({super.key});
 
   Future<void> _logout(BuildContext context) async {
-    final provider = context.read<AuthController>();
+    final provider = context.read<AuthViewModel>();
 
     await provider.logout();
 

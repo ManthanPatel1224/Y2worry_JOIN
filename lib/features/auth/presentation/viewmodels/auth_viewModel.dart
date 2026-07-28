@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/user_model.dart';
 import '../../data/repository/auth_repository.dart';
-import '../../data/repository/auth_repository_impl.dart';
 
-class AuthController extends ChangeNotifier {
-  final AuthRepository _repository = AuthRepositoryImpl();
+class AuthViewModel extends ChangeNotifier {
+  final AuthRepository _repository;
+
+  AuthViewModel(this._repository);
 
   bool _isLoading = false;
   String? _error;
@@ -45,7 +46,6 @@ class AuthController extends ChangeNotifier {
 
   Future<void> logout() async {
     _user = null;
-
     _error = null;
 
     notifyListeners();
@@ -53,13 +53,11 @@ class AuthController extends ChangeNotifier {
 
   void clearError() {
     _error = null;
-
     notifyListeners();
   }
 
   void _setLoading(bool value) {
     _isLoading = value;
-
     notifyListeners();
   }
 }

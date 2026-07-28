@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/storage/local_storage.dart';
 import '../../../../routes/app_route.dart';
+import '../../../core/services/local_storage_service.dart';
 import '../data/models/intro_model.dart';
 import '../services/intro_service.dart';
 
-class IntroController extends ChangeNotifier {
-  final IntroService _service = IntroService();
+class IntroViewModel extends ChangeNotifier {
+  final IntroService _service;
+  final LocalStorageService _localStorage;
+
+  IntroViewModel(this._service, this._localStorage);
 
   final PageController pageController = PageController();
 
@@ -40,14 +43,11 @@ class IntroController extends ChangeNotifier {
   }
 
   Future<void> finishIntro(BuildContext context) async {
-    await LocalStorageService.instance.setFirstLaunch(false);
+    await _localStorage.setFirstLaunch(false);
 
     if (!context.mounted) return;
 
-    Navigator.pushReplacementNamed(
-      context,
-      AppRoutes.login,
-    );
+    Navigator.pushReplacementNamed(context, AppRoutes.login);
   }
 
   @override

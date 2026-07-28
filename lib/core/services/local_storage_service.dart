@@ -1,27 +1,101 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LocalStorageService {
-  LocalStorageService._();
+  late final SharedPreferences _prefs;
 
+  /// Keys
   static const String tokenKey = "access_token";
+  static const String userKey = "user";
+  static const String firstLaunchKey = "first_launch";
+  static const String themeKey = "theme";
+  static const String languageKey = "language";
 
-  static Future<void> saveToken(String token) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(tokenKey, token);
+  /// Initialize SharedPreferences
+  Future<void> init() async {
+    _prefs = await SharedPreferences.getInstance();
   }
 
-  static Future<String?> getToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(tokenKey);
+  //==========================
+  // TOKEN
+  //==========================
+
+  Future<void> saveToken(String token) async {
+    await _prefs.setString(tokenKey, token);
   }
 
-  static Future<void> removeToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(tokenKey);
+  String? get token => _prefs.getString(tokenKey);
+
+  bool get isLoggedIn {
+    final token = _prefs.getString(tokenKey);
+    return token != null && token.isNotEmpty;
   }
 
-  static Future<void> clearAll() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
+  Future<void> removeToken() async {
+    await _prefs.remove(tokenKey);
+  }
+
+  //==========================
+  // USER
+  //==========================
+
+  Future<void> saveUser(Map<String, dynamic> user) async {
+    await _prefs.setString(userKey, jsonEncode(user));
+  }
+
+  Map<String, dynamic>? get user {
+    final data = _prefs.getString(userKey);
+
+    if (data == null) return null;
+
+    return jsonDecode(data) as Map<String, dynamic>;
+  }
+
+  Future<void> removeUser() async {
+    await _prefs.remove(userKey);
+  }
+
+  //==========================
+  // FIRST LAUNCH
+  //==========================
+
+  bool get isFirstLaunch => _prefs.getBool(firstLaunchKey) ?? true;
+
+  Future<void> setFirstLaunch(bool value) async {
+    await _prefs.setBool(firstLaunchKey, value);
+  }
+
+  //==========================
+  // THEME
+  //==========================
+
+  Future<void> saveTheme(bool isDark) async {
+    await _prefs.setBool(themeKey, isDark);
+  }
+
+  bool get isDarkMode => _prefs.getBool(themeKey) ?? false;
+
+  //==========================
+  // LANGUAGE
+  //==========================
+
+  Future<void> saveLanguage(String code) async {
+    await _prefs.setString(languageKey, code);
+  }
+
+  String get language => _prefs.getString(languageKey) ?? "en";
+
+  //==========================
+  // CLEAR
+  //==========================
+
+  Future<void> logout() async {
+    await removeToken();
+    await removeUser();
+  }
+
+  Future<void> clearAll() async {
+    await _prefs.clear();
   }
 }

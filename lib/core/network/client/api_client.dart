@@ -5,27 +5,20 @@ import '../constants/network_constants.dart';
 import '../interceptor/dio_interceptor.dart';
 
 class ApiClient {
-  ApiClient._();
+  final Dio dio;
 
-  static final Dio instance = Dio(
+  ApiClient() : dio = Dio(
     BaseOptions(
       baseUrl: ApiConstants.baseUrl,
-
-      connectTimeout:
-      NetworkConstants.connectTimeout,
-
-      receiveTimeout:
-      NetworkConstants.receiveTimeout,
-
+      connectTimeout: NetworkConstants.connectTimeout,
+      receiveTimeout: NetworkConstants.receiveTimeout,
       headers: {
-        NetworkConstants.accept:
-        NetworkConstants.applicationJson,
-
+        NetworkConstants.accept: NetworkConstants.applicationJson,
         NetworkConstants.contentType:
         NetworkConstants.applicationJson,
       },
     ),
-  )..interceptors.add(
-    DioInterceptor(),
-  );
+  ) {
+    dio.interceptors.add(DioInterceptor());
+  }
 }
