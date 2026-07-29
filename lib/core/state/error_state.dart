@@ -1,76 +1,87 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_spacing.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/app_size.dart';
 import '../../widgets/primary_button.dart';
 
 class ErrorState extends StatelessWidget {
-  final String title;
-  final String message;
-  final VoidCallback? onRetry;
-
   const ErrorState({
     super.key,
-    this.title = "Something went wrong",
+    this.title = 'Something went wrong',
     this.message =
-    "An unexpected error occurred. Please try again.",
+    'An unexpected error occurred. Please try again.',
+    this.buttonText = 'Try Again',
     this.onRetry,
   });
+
+  final String title;
+  final String message;
+  final String buttonText;
+
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     AppSize.init(context);
 
+    final theme = Theme.of(context);
+
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(AppSize.w(24)),
+        padding: EdgeInsets.all(
+          AppSize.w(AppSpacing.xl),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-
             Container(
-              height: 90,
-              width: 90,
+              width: AppSize.w(100),
+              height: AppSize.w(100),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(.08),
+                color: AppColors.error.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.error_outline_rounded,
-                size: 48,
-                color: Colors.red,
+                size: 54,
+                color: AppColors.error,
               ),
             ),
 
-            SizedBox(height: AppSize.h(24)),
+            SizedBox(
+              height: AppSize.h(AppSpacing.xl),
+            ),
 
             Text(
               title,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: AppSize.sp(22),
-                fontWeight: FontWeight.bold,
-              ),
+              style: theme.textTheme.titleLarge,
             ),
 
-            SizedBox(height: AppSize.h(10)),
+            SizedBox(
+              height: AppSize.h(AppSpacing.sm),
+            ),
 
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: AppSize.sp(14),
-                color: Colors.grey,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
                 height: 1.6,
               ),
             ),
 
-            SizedBox(height: AppSize.h(28)),
+            SizedBox(
+              height: AppSize.h(AppSpacing.xl),
+            ),
 
             SizedBox(
               width: AppSize.w(180),
               child: PrimaryButton(
-                text: "Try Again",
-                onTap: onRetry,
+                text: buttonText,
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded),
               ),
             ),
           ],

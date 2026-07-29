@@ -5,21 +5,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 class LocalStorageService {
   late final SharedPreferences _prefs;
 
-  /// Keys
-  static const String tokenKey = "access_token";
-  static const String userKey = "user";
-  static const String firstLaunchKey = "first_launch";
-  static const String themeKey = "theme";
-  static const String languageKey = "language";
+  /// Storage Keys
+  static const String tokenKey = 'access_token';
+  static const String userKey = 'user';
+  static const String firstLaunchKey = 'first_launch';
+  static const String themeKey = 'theme';
+  static const String languageKey = 'language';
 
   /// Initialize SharedPreferences
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
   }
 
-  //==========================
+  //==================================================
   // TOKEN
-  //==========================
+  //==================================================
 
   Future<void> saveToken(String token) async {
     await _prefs.setString(tokenKey, token);
@@ -27,18 +27,20 @@ class LocalStorageService {
 
   String? get token => _prefs.getString(tokenKey);
 
-  bool get isLoggedIn {
-    final token = _prefs.getString(tokenKey);
-    return token != null && token.isNotEmpty;
+  bool get hasToken {
+    final value = token;
+    return value != null && value.isNotEmpty;
   }
+
+  bool get isLoggedIn => hasToken;
 
   Future<void> removeToken() async {
     await _prefs.remove(tokenKey);
   }
 
-  //==========================
+  //==================================================
   // USER
-  //==========================
+  //==================================================
 
   Future<void> saveUser(Map<String, dynamic> user) async {
     await _prefs.setString(userKey, jsonEncode(user));
@@ -52,13 +54,15 @@ class LocalStorageService {
     return jsonDecode(data) as Map<String, dynamic>;
   }
 
+  bool get hasUser => user != null;
+
   Future<void> removeUser() async {
     await _prefs.remove(userKey);
   }
 
-  //==========================
+  //==================================================
   // FIRST LAUNCH
-  //==========================
+  //==================================================
 
   bool get isFirstLaunch => _prefs.getBool(firstLaunchKey) ?? true;
 
@@ -66,9 +70,9 @@ class LocalStorageService {
     await _prefs.setBool(firstLaunchKey, value);
   }
 
-  //==========================
+  //==================================================
   // THEME
-  //==========================
+  //==================================================
 
   Future<void> saveTheme(bool isDark) async {
     await _prefs.setBool(themeKey, isDark);
@@ -76,24 +80,28 @@ class LocalStorageService {
 
   bool get isDarkMode => _prefs.getBool(themeKey) ?? false;
 
-  //==========================
+  //==================================================
   // LANGUAGE
-  //==========================
+  //==================================================
 
   Future<void> saveLanguage(String code) async {
     await _prefs.setString(languageKey, code);
   }
 
-  String get language => _prefs.getString(languageKey) ?? "en";
+  String get language => _prefs.getString(languageKey) ?? 'en';
 
-  //==========================
-  // CLEAR
-  //==========================
+  //==================================================
+  // SESSION
+  //==================================================
 
   Future<void> logout() async {
     await removeToken();
     await removeUser();
   }
+
+  //==================================================
+  // CLEAR STORAGE
+  //==================================================
 
   Future<void> clearAll() async {
     await _prefs.clear();

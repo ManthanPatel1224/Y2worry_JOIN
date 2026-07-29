@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../widgets/buildSelectField.dart';
@@ -158,14 +157,12 @@ class _Step2ProfessionalState extends State<Step2Professional> {
           ),
           CustomTextField(
             hintText: "MBBS, MD, etc.",
-            labelText: "Qualification *",
             controller: qualificationController,
             hideCounter: true,
             maxLength: 1,
           ),
           CustomTextField(
             hintText: "Ex. MCI-12345",
-            labelText: "Registration / License Number *",
             controller: qualificationController,
             hideCounter: true,
             maxLength: 1,
@@ -198,21 +195,21 @@ class _Step2ProfessionalState extends State<Step2Professional> {
           ),
           CustomTextField(
             hintText: "Consultation Fee *",
-            prefixIcon: Icons.currency_rupee_outlined,
+            // prefixIcon: Icons.currency_rupee_outlined,
             controller: qualificationController,
             hideCounter: true,
             maxLength: 1,
           ),
           CustomTextField(
             hintText: "Follow-up Fee *",
-            prefixIcon: Icons.currency_rupee_outlined,
+            // prefixIcon: Icons.currency_rupee_outlined,
             controller: qualificationController,
             hideCounter: true,
             maxLength: 1,
           ),
           CustomTextField(
             hintText: "Emergency Fee *",
-            prefixIcon: Icons.currency_rupee_outlined,
+            // prefixIcon: Icons.currency_rupee_outlined,
             controller: qualificationController,
             hideCounter: true,
             maxLength: 1,

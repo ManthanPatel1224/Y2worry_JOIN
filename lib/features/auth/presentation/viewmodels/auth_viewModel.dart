@@ -18,25 +18,33 @@ class AuthViewModel extends ChangeNotifier {
 
   UserModel? get user => _user;
 
-  Future<bool> login({
-    required String email,
-    required String password,
-  }) async {
-    _setLoading(true);
+  bool get isLoggedIn => _user != null;
 
+  Future<bool> login({required String email, required String password}) async {
+    if (_isLoading) return false;
+
+    _setLoading(true);
     _error = null;
 
     try {
       final response = await _repository.login(
         email: email,
         password: password,
+        deviceName: "Y2Worry Professional",
       );
 
-      _user = response.data?.user;
+      if (response.isSuccess && response.hasData) {
+        _user = response.data!.user;
+        return true;
+      }
 
-      return true;
+      _user = null;
+      _error = response.message;
+
+      return false;
     } catch (e) {
-      _error = e.toString();
+      _user = null;
+      _error = e.toString().replaceFirst('Exception: ', '');
 
       return false;
     } finally {
@@ -45,6 +53,8 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await _repository.logout();
+
     _user = null;
     _error = null;
 
@@ -52,11 +62,15 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   void clearError() {
+    if (_error == null) return;
+
     _error = null;
     notifyListeners();
   }
 
   void _setLoading(bool value) {
+    if (_isLoading == value) return;
+
     _isLoading = value;
     notifyListeners();
   }

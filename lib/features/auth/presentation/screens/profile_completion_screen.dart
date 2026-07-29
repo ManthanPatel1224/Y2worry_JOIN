@@ -112,13 +112,13 @@ class _ProfileCompletionScreenState
                     Expanded(
                       child: PrimaryButton(
                         text: "Back",
-                        color: Colors.grey.shade200,
-                        textColor: Colors.black87,
-                        onTap: () {
-                          setState(() {
-                            currentStep--;
-                          });
-                        },
+                        // color: Colors.grey.shade200,
+                        // textColor: Colors.black87,
+                        // onTap: () {
+                        //   setState(() {
+                        //     currentStep--;
+                        //   });
+                        // },
                       ),
                     ),
 
@@ -130,15 +130,15 @@ class _ProfileCompletionScreenState
                       text: currentStep == 2
                           ? "Finish"
                           : "Next",
-                      onTap: () {
-                        if (currentStep < 2) {
-                          setState(() {
-                            currentStep++;
-                          });
-                        } else {
-                          Navigator.pop(context);
-                        }
-                      },
+                      // onTap: () {
+                      //   if (currentStep < 2) {
+                      //     setState(() {
+                      //       currentStep++;
+                      //     });
+                      //   } else {
+                      //     Navigator.pop(context);
+                      //   }
+                      // },
                     ),
                   ),
                 ],

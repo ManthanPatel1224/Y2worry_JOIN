@@ -2,20 +2,31 @@ class UserModel {
   final int id;
   final String name;
   final String email;
+
   final int roleId;
   final String role;
+  final String roleName;
+
   final String phone;
   final String gender;
   final String dob;
+
   final String address;
   final double latitude;
   final double longitude;
+
   final String city;
   final String state;
   final String country;
   final String pincode;
+
   final String profilePhotoUrl;
   final String createdAt;
+
+  final bool isBlocked;
+  final String? blockedAt;
+  final String? blockReason;
+
   final List<String> permissions;
 
   const UserModel({
@@ -24,6 +35,7 @@ class UserModel {
     required this.email,
     required this.roleId,
     required this.role,
+    required this.roleName,
     required this.phone,
     required this.gender,
     required this.dob,
@@ -36,34 +48,43 @@ class UserModel {
     required this.pincode,
     required this.profilePhotoUrl,
     required this.createdAt,
+    required this.isBlocked,
+    this.blockedAt,
+    this.blockReason,
     required this.permissions,
   });
 
-  factory UserModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
       id: json["id"] ?? 0,
       name: json["name"] ?? "",
       email: json["email"] ?? "",
+
       roleId: json["role_id"] ?? 0,
       role: json["role"] ?? "",
+      roleName: json["role_name"] ?? "",
+
       phone: json["phone"] ?? "",
       gender: json["gender"] ?? "",
       dob: json["dob"] ?? "",
+
       address: json["address"] ?? "",
       latitude: (json["latitude"] ?? 0).toDouble(),
       longitude: (json["longitude"] ?? 0).toDouble(),
+
       city: json["city"] ?? "",
       state: json["state"] ?? "",
       country: json["country"] ?? "",
       pincode: json["pincode"] ?? "",
-      profilePhotoUrl:
-      json["profile_photo_url"] ?? "",
+
+      profilePhotoUrl: json["profile_photo_url"] ?? "",
       createdAt: json["created_at"] ?? "",
-      permissions: List<String>.from(
-        json["permissions"] ?? [],
-      ),
+
+      isBlocked: json["is_blocked"] ?? false,
+      blockedAt: json["blocked_at"],
+      blockReason: json["block_reason"],
+
+      permissions: List<String>.from(json["permissions"] ?? const []),
     );
   }
 
@@ -74,6 +95,7 @@ class UserModel {
       "email": email,
       "role_id": roleId,
       "role": role,
+      "role_name": roleName,
       "phone": phone,
       "gender": gender,
       "dob": dob,
@@ -86,6 +108,9 @@ class UserModel {
       "pincode": pincode,
       "profile_photo_url": profilePhotoUrl,
       "created_at": createdAt,
+      "is_blocked": isBlocked,
+      "blocked_at": blockedAt,
+      "block_reason": blockReason,
       "permissions": permissions,
     };
   }

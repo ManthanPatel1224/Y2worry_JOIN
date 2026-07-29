@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:y_to_worry_join/widgets/custom_text_field.dart';
 
@@ -43,22 +42,22 @@ class Step4Bank extends StatelessWidget {
                 CustomTextField(
                   // width: 340,
                   hintText: "Ex. XyZ Patel",
-                  labelText: "Account Holder Name",
-                  prefixIcon: Icons.account_circle_rounded,
+
+                  // prefixIcon: Icons.account_circle_rounded,
                 ),
                 CustomTextField(
                   // width: 340,
                   hintText: "Ex. 123456789",
-                  labelText: "Account Number",
-                  prefixIcon: Icons.account_balance_wallet_rounded,
+
+                  // prefixIcon: Icons.account_balance_wallet_rounded,
                 ),
 
                 const SizedBox(height: 5,),
                 CustomTextField(
                   // width: 340,
                   hintText: "Ex. SBIN0001234",
-                  labelText: "IFSC Code",
-                  prefixIcon: Icons.account_balance_rounded,
+
+                  // prefixIcon: Icons.account_balance_rounded,
                 ),
                 const SizedBox(height: 20),
               ],

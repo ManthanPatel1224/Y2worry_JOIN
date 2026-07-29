@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/app_size.dart';
@@ -94,14 +95,14 @@ class AppointmentFilterTabs extends StatelessWidget {
 
           decoration: BoxDecoration(
             color: selected
-                ? AppTheme.primary
+                ? AppColors.primary
                 : context.cardBg,
 
             borderRadius: BorderRadius.circular(16),
 
             border: Border.all(
               color: selected
-                  ? AppTheme.primary
+                  ? AppColors.primary
                   : context.borderColor,
             ),
 
@@ -110,7 +111,7 @@ class AppointmentFilterTabs extends StatelessWidget {
               if (selected)
 
                 BoxShadow(
-                  color: AppTheme.primary.withOpacity(.25),
+                  color: AppColors.primary.withOpacity(.25),
                   blurRadius: 12,
                   offset: const Offset(0, 5),
                 ),

@@ -35,21 +35,14 @@ Future<void> main() async {
         /// Theme
         ChangeNotifierProvider(
           create: (_) {
-            print("✅ ThemeProvider Created");
-            return ThemeProvider(
-              getIt<LocalStorageService>(),
-            );
+            return ThemeProvider(getIt<LocalStorageService>());
           },
         ),
 
         /// Splash
         ChangeNotifierProvider(
           create: (_) {
-            print("✅ SplashViewModel Created");
-
             final service = getIt<SplashService>();
-
-            print("✅ SplashService Resolved");
 
             return SplashViewModel(service);
           },
@@ -66,11 +59,7 @@ Future<void> main() async {
         /// Network
         ChangeNotifierProvider(
           create: (_) {
-            print("✅ NetworkProvider Created");
-
-            return NetworkProvider(
-              getIt<NetworkService>(),
-            );
+            return NetworkProvider(getIt<NetworkService>());
           },
         ),
 

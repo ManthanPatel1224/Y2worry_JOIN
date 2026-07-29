@@ -1,408 +1,236 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class CustomTextField extends StatefulWidget {
-
-  final String? hintText;
-  final String? labelText;
-  final String? errorText;
-
-  final TextEditingController? controller;
-
-  final IconData? prefixIcon;
-  final IconData? suffixIcon;
-
-  final bool isPassword;
-  final bool isReadonly;
-
-  final VoidCallback? onTap;
-
-  final ValueChanged<String>? onChanged;
-
-  final int maxLine;
-  final int? maxLength;
-
-  final bool? enabled;
-
-  final bool hideCounter;
-
-  final TextInputAction? textInputAction;
-
-  final FocusNode? focusNode;
-
-  final TextInputType? keyboardType;
-
-  final Function(String)? onFieldSubmitted;
-
   const CustomTextField({
-
     super.key,
-
-    this.hintText,
-    this.labelText,
     this.controller,
+    this.initialValue,
+    this.hintText,
+    this.title,
+    this.isRequired = false,
+    this.labelText,
+    this.helperText,
     this.errorText,
-
-    this.isPassword = false,
-
+    this.validator,
     this.prefixIcon,
     this.suffixIcon,
-
-    this.isReadonly = false,
-
-    this.onTap,
-    this.onChanged,
-
-    this.maxLine = 1,
-
-    this.maxLength,
-
+    this.isPassword = false,
+    this.readOnly = false,
     this.enabled = true,
-
+    this.autofocus = false,
     this.hideCounter = true,
-
+    this.keyboardType,
+    this.fillColor,
     this.textInputAction,
-
+    this.textCapitalization = TextCapitalization.none,
     this.focusNode,
-
-    this.onFieldSubmitted, this.keyboardType,
+    this.nextFocusNode,
+    this.maxLines = 1,
+    this.minLines,
+    this.maxLength,
+    this.inputFormatters,
+    this.autofillHints,
+    this.contentPadding,
+    this.onChanged,
+    this.onTap,
+    this.onSuffixTap,
+    this.onSubmitted,
+    this.onEditingComplete,
   });
 
+  final TextEditingController? controller;
+  final String? initialValue;
+
+  final String? hintText;
+  final String? title;
+  final bool isRequired;
+  final String? labelText;
+  final String? helperText;
+  final String? errorText;
+
+  final String? Function(String?)? validator;
+
+  final Widget? prefixIcon;
+  final Widget? suffixIcon;
+
+  final bool isPassword;
+  final bool readOnly;
+  final bool enabled;
+  final bool autofocus;
+  final bool hideCounter;
+  final Color? fillColor;
+
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final TextCapitalization textCapitalization;
+
+  final FocusNode? focusNode;
+  final FocusNode? nextFocusNode;
+
+  final int maxLines;
+  final int? minLines;
+  final int? maxLength;
+
+  final List<TextInputFormatter>? inputFormatters;
+  final Iterable<String>? autofillHints;
+
+  final EdgeInsetsGeometry? contentPadding;
+
+  final ValueChanged<String>? onChanged;
+  final VoidCallback? onTap;
+  final VoidCallback? onSuffixTap;
+  final ValueChanged<String>? onSubmitted;
+  final VoidCallback? onEditingComplete;
+
   @override
-  State<CustomTextField> createState() =>
-      _CustomTextFieldState();
+  State<CustomTextField> createState() => _CustomTextFieldState();
 }
 
-class _CustomTextFieldState
-    extends State<CustomTextField> {
-
-  bool _hiddenPassword = true;
+class _CustomTextFieldState extends State<CustomTextField> {
+  bool _obscureText = true;
 
   @override
   Widget build(BuildContext context) {
-
     final theme = Theme.of(context);
 
-    final isDark =
-        theme.brightness ==
-            Brightness.dark;
-
-    final isDisabled =
-        widget.enabled == false;
-
-    return Padding(
-
-      padding:
-      const EdgeInsets.only(top: 16),
-
-      child: TextFormField(
-
-        focusNode:
-        widget.focusNode,
-
-        keyboardType:widget.keyboardType,
-
-        textInputAction:
-        widget.textInputAction,
-
-        onFieldSubmitted:
-        widget.onFieldSubmitted,
-
-        obscureText:
-        widget.isPassword
-
-            ? _hiddenPassword
-
-            : false,
-
-        controller:
-        widget.controller,
-
-        maxLines:
-        widget.maxLine,
-
-        maxLength:
-        widget.maxLength,
-
-        readOnly:
-        widget.isReadonly,
-
-        enabled:
-        widget.enabled,
-
-        onChanged:
-        widget.onChanged,
-
-        onTap:
-        widget.onTap,
-
-        style:
-        theme.textTheme.bodyMedium
-            ?.copyWith(
-
-          color: isDark
-
-              ? Colors.white
-
-              : const Color(0xFF1F2937),
-
-          fontWeight:
-          FontWeight.w500,
-        ),
-
-        cursorColor:
-        theme.colorScheme.primary,
-
-        decoration: InputDecoration(
-
-          errorText:
-          widget.errorText,
-
-          /// =========================
-          /// BACKGROUND
-          /// =========================
-
-          filled: true,
-
-          fillColor:
-
-          isDisabled
-
-              ? (isDark
-
-              ? const Color(0xFF1B2435)
-
-              : Colors.grey
-              .withOpacity(.08))
-
-              : (isDark
-
-              ? const Color(0xFF172033)
-
-              : Colors.white),
-
-          /// =========================
-          /// BORDER
-          /// =========================
-
-          border:
-          OutlineInputBorder(
-
-            borderRadius:
-            BorderRadius.circular(18),
-
-            borderSide:
-            BorderSide.none,
-          ),
-
-          /// NORMAL BORDER
-
-          enabledBorder:
-          OutlineInputBorder(
-
-            borderRadius:
-            BorderRadius.circular(18),
-
-            borderSide:
-            BorderSide(
-
-              color: isDark
-
-                  ? const Color(0xFF243041)
-
-                  : Colors.grey.shade300,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.title != null) ...[
+          RichText(
+            text: TextSpan(
+              children: [
+                TextSpan(
+                  text: widget.title!,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (widget.isRequired)
+                  const TextSpan(
+                    text: " *",
+                    style: TextStyle(
+                      color: Colors.red,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+              ],
             ),
           ),
 
-          /// FOCUS BORDER
+          const SizedBox(height: 8),
+        ],
 
-          focusedBorder:
-          OutlineInputBorder(
+        TextFormField(
+          controller: widget.controller,
+          initialValue: widget.controller == null ? widget.initialValue : null,
 
-            borderRadius:
-            BorderRadius.circular(18),
+          focusNode: widget.focusNode,
 
-            borderSide:
-            BorderSide(
+          keyboardType: widget.keyboardType,
+          textInputAction: widget.textInputAction,
+          textCapitalization: widget.textCapitalization,
 
-              color:
-              theme.colorScheme.primary,
+          obscureText: widget.isPassword ? _obscureText : false,
 
-              width: 1.5,
-            ),
-          ),
+          readOnly: widget.readOnly,
+          enabled: widget.enabled,
+          autofocus: widget.autofocus,
 
-          /// ERROR BORDER
+          maxLines: widget.isPassword ? 1 : widget.maxLines,
+          minLines: widget.minLines,
+          maxLength: widget.maxLength,
 
-          errorBorder:
-          OutlineInputBorder(
+          inputFormatters: widget.inputFormatters,
+          autofillHints: widget.autofillHints,
 
-            borderRadius:
-            BorderRadius.circular(18),
+          validator: widget.validator,
 
-            borderSide:
-            const BorderSide(
+          onTap: widget.onTap,
 
-              color: Colors.red,
+          onChanged: widget.onChanged,
 
-              width: 1.2,
-            ),
-          ),
+          onEditingComplete: widget.onEditingComplete,
 
-          /// FOCUSED ERROR
+          onFieldSubmitted: (value) {
+            widget.onSubmitted?.call(value);
 
-          focusedErrorBorder:
-          OutlineInputBorder(
+            if (widget.nextFocusNode != null) {
+              widget.nextFocusNode!.requestFocus();
+            } else {
+              FocusScope.of(context).unfocus();
+            }
+          },
 
-            borderRadius:
-            BorderRadius.circular(18),
+          style: theme.textTheme.bodyMedium,
 
-            borderSide:
-            const BorderSide(
+          cursorColor: theme.colorScheme.primary,
 
-              color: Colors.red,
+          decoration: InputDecoration(
+            hintText: widget.hintText,
+            labelText: widget.labelText,
+            helperText: widget.helperText,
+            errorText: widget.errorText,
+            counterText: widget.hideCounter ? '' : null,
 
-              width: 1.5,
-            ),
-          ),
+            filled: true,
+            fillColor:
+                widget.fillColor ??
+                (!widget.enabled
+                    ? Colors.grey.shade100
+                    : widget.readOnly
+                    ? Colors.grey.shade50
+                    : null),
 
-          counterText:
-          widget.hideCounter
+            contentPadding: widget.contentPadding,
+            prefixIcon: widget.prefixIcon,
+            suffixIcon: _buildSuffixIcon(),
 
-              ? ""
-
-              : null,
-
-          /// =========================
-          /// PREFIX ICON
-          /// =========================
-
-          prefixIcon:
-          widget.prefixIcon != null
-
-              ? Icon(
-
-            widget.prefixIcon,
-
-            size: 20,
-
-            color: isDark
-
-                ? const Color(0xFF94A3B8)
-
-                : Colors.grey.shade600,
-          )
-
-              : null,
-
-          /// =========================
-          /// SUFFIX ICON
-          /// =========================
-
-          suffixIcon:
-
-          widget.isPassword
-
-              ? IconButton(
-
-            icon: Icon(
-
-              _hiddenPassword
-
-                  ? Icons.visibility_off
-
-                  : Icons.visibility,
-
-              color: isDark
-
-                  ? const Color(0xFF94A3B8)
-
-                  : Colors.grey.shade600,
-            ),
-
-
-            onPressed: () {
-
-              setState(() {
-
-                _hiddenPassword =
-                !_hiddenPassword;
-              });
-            },
-          )
-
-              : widget.suffixIcon != null
-
-              ? IconButton(
-
-            onPressed:
-            widget.onTap,
-
-            icon: Icon(
-
-              widget.suffixIcon,
-
-              color: isDark
-
-                  ? const Color(0xFF94A3B8)
-
-                  : Colors.grey.shade600,
-            ),
-          )
-
-              : null,
-
-          /// =========================
-          /// PADDING
-          /// =========================
-
-          contentPadding:
-          const EdgeInsets.symmetric(
-
-            horizontal: 16,
-
-            vertical: 14,
-          ),
-
-          /// =========================
-          /// TEXTS
-          /// =========================
-
-          hintText:
-          widget.hintText,
-
-          labelText:
-          widget.labelText
-              ?? widget.hintText,
-
-          hintStyle:
-          theme.textTheme.bodyMedium
-              ?.copyWith(
-
-            color: isDark
-
-                ? const Color(0xFF64748B)
-
-                : Colors.grey.shade500,
-          ),
-
-          labelStyle:
-          theme.textTheme.bodyMedium
-              ?.copyWith(
-
-            color:
-
-            widget.enabled == false
-
-                ? theme.disabledColor
-
-                : (isDark
-
-                ? const Color(0xFFCBD5E1)
-
-                : const Color(0xFF4B5563)),
+            alignLabelWithHint: widget.maxLines > 1,
           ),
         ),
-      ),
+      ],
     );
+  }
+
+  Widget? _buildSuffixIcon() {
+    if (widget.isPassword) {
+      return IconButton(
+        onPressed: () {
+          setState(() {
+            _obscureText = !_obscureText;
+          });
+        },
+        icon: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          transitionBuilder: (child, animation) {
+            return ScaleTransition(
+              scale: animation,
+              child: FadeTransition(opacity: animation, child: child),
+            );
+          },
+          child: Icon(
+            _obscureText
+                ? Icons.visibility_off_outlined
+                : Icons.visibility_outlined,
+            key: ValueKey<bool>(_obscureText),
+          ),
+        ),
+      );
+    }
+
+    if (widget.suffixIcon != null) {
+      return GestureDetector(
+        onTap: widget.onSuffixTap,
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Center(widthFactor: 1, child: widget.suffixIcon!),
+        ),
+      );
+    }
+
+    return null;
   }
 }

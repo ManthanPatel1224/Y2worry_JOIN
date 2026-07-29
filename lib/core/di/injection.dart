@@ -9,9 +9,11 @@ import '../network/client/api_client.dart';
 import '../network/services/network_service.dart';
 import '../services/local_storage_service.dart';
 
-final GetIt getIt = GetIt.instance;
+final getIt = GetIt.instance;
 
 void setupDependencies() {
+  if (getIt.isRegistered<ApiClient>()) return;
+
   _registerCore();
   _registerServices();
   _registerDataSources();

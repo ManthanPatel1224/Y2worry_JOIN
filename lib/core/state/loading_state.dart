@@ -1,44 +1,50 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_spacing.dart';
 import '../../core/utils/app_size.dart';
+import '../app/app_loader.dart';
 
 class LoadingState extends StatelessWidget {
-  final String? message;
-
   const LoadingState({
     super.key,
-    this.message,
+    this.message = 'Loading...',
   });
+
+  final String message;
 
   @override
   Widget build(BuildContext context) {
     AppSize.init(context);
 
+    final theme = Theme.of(context);
+
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-
-          const SizedBox(
-            height: 38,
-            width: 38,
-            child: CircularProgressIndicator(
+      child: Padding(
+        padding: EdgeInsets.all(
+          AppSize.w(AppSpacing.xl),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const AppLoader(
+              size: 38,
               strokeWidth: 3,
-              color: Color(0xff2572BC),
             ),
-          ),
 
-          SizedBox(height: AppSize.h(18)),
-
-          Text(
-            message ?? "Loading...",
-            style: TextStyle(
-              fontSize: AppSize.sp(14),
-              color: Colors.grey.shade600,
-              fontWeight: FontWeight.w500,
+            SizedBox(
+              height: AppSize.h(AppSpacing.lg),
             ),
-          ),
-        ],
+
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

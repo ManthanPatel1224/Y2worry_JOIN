@@ -97,7 +97,7 @@ void showWithdrawBottomSheet(BuildContext context) {
 
               PrimaryButton(
                 text: "Withdraw Now",
-                onTap: () {},
+                onPressed: () {},
               ),
 
               SizedBox(height: AppSize.h(10)),

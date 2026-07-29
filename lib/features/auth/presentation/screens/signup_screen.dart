@@ -177,7 +177,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 CustomTextField(
                   hintText: "Full Name *",
                   controller: nameController,
-                  prefixIcon: Icons.person_outline,
+                  // prefixIcon: Icons.person_outline,
                   focusNode: nameFocus,
                   errorText: nameError,
                   textInputAction:
@@ -187,18 +187,18 @@ class _SignupScreenState extends State<SignupScreen> {
                       nameError = null;
                     });
                   },
-                  onFieldSubmitted: (_) {
-                    FocusScope.of(context)
-                        .requestFocus(emailFocus);
-                  },
+                  // onFieldSubmitted: (_) {
+                  //   FocusScope.of(context)
+                  //       .requestFocus(emailFocus);
+                  // },
                 ),
 
                 /// EMAIL
                 CustomTextField(
                   hintText: "Email *",
                   controller: emailController,
-                  prefixIcon:
-                  Icons.email_outlined,
+                  // prefixIcon:
+                  // Icons.email_outlined,
                   keyboardType:
                   TextInputType.emailAddress,
                   focusNode: emailFocus,
@@ -210,11 +210,11 @@ class _SignupScreenState extends State<SignupScreen> {
                       emailError = null;
                     });
                   },
-                  onFieldSubmitted: (_) {
-                    FocusScope.of(context)
-                        .requestFocus(
-                        passwordFocus);
-                  },
+                  // onFieldSubmitted: (_) {
+                  //   FocusScope.of(context)
+                  //       .requestFocus(
+                  //       passwordFocus);
+                  // },
                 ),
 
                 /// PASSWORD
@@ -222,8 +222,8 @@ class _SignupScreenState extends State<SignupScreen> {
                   hintText: "Password *",
                   controller:
                   passwordController,
-                  prefixIcon:
-                  Icons.lock_outline,
+                  // prefixIcon:
+                  // Icons.lock_outline,
                   isPassword: true,
                   focusNode: passwordFocus,
                   errorText: passwordError,
@@ -234,11 +234,11 @@ class _SignupScreenState extends State<SignupScreen> {
                       passwordError = null;
                     });
                   },
-                  onFieldSubmitted: (_) {
-                    FocusScope.of(context)
-                        .requestFocus(
-                        confirmPasswordFocus);
-                  },
+                  // onFieldSubmitted: (_) {
+                  //   FocusScope.of(context)
+                  //       .requestFocus(
+                  //       confirmPasswordFocus);
+                  // },
                 ),
 
                 /// CONFIRM PASSWORD
@@ -247,8 +247,8 @@ class _SignupScreenState extends State<SignupScreen> {
                   "Confirm Password *",
                   controller:
                   confirmPasswordController,
-                  prefixIcon:
-                  Icons.lock_outline,
+                  // prefixIcon:
+                  // Icons.lock_outline,
                   isPassword: true,
                   focusNode:
                   confirmPasswordFocus,
@@ -262,9 +262,9 @@ class _SignupScreenState extends State<SignupScreen> {
                       null;
                     });
                   },
-                  onFieldSubmitted: (_) {
-                    _validateAndNext();
-                  },
+                  // onFieldSubmitted: (_) {
+                  //   _validateAndNext();
+                  // },
                 ),
 
                 SizedBox(height: AppSize.h(25)),
@@ -272,11 +272,10 @@ class _SignupScreenState extends State<SignupScreen> {
                 PrimaryButton(
                   text: "Next",
                   isLoading: isLoading,
-                  onTap: _validateAndNext,
+                  // onTap: _validateAndNext,
                 ),
 
                 SizedBox(height: AppSize.h(15)),
-
                 Row(
                   mainAxisAlignment:
                   MainAxisAlignment.center,

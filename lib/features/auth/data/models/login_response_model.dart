@@ -11,15 +11,15 @@ class LoginResponseModel {
     required this.user,
   });
 
-  factory LoginResponseModel.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory LoginResponseModel.fromJson(Map<String, dynamic> json) {
+    final response = json["data"] is Map<String, dynamic>
+        ? json["data"] as Map<String, dynamic>
+        : json;
+
     return LoginResponseModel(
-      accessToken: json["access_token"] ?? "",
-      tokenType: json["token_type"] ?? "",
-      user: UserModel.fromJson(
-        json["user"] ?? {},
-      ),
+      accessToken: response["access_token"] ?? "",
+      tokenType: response["token_type"] ?? "",
+      user: UserModel.fromJson(response["user"] ?? {}),
     );
   }
 

@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/client/api_client.dart';
 import '../../../../core/network/constants/api_constants.dart';
 import '../../../../core/network/excaptions/api_exceptions.dart';
-import '../../../../core/network/response/api_resposne.dart';
+import '../../../../core/network/response/api_response.dart';
 import '../models/login_response_model.dart';
 
 class AuthRemoteDataSource {
@@ -14,11 +14,12 @@ class AuthRemoteDataSource {
   Future<ApiResponse<LoginResponseModel>> login({
     required String email,
     required String password,
+    required String deviceName,
   }) async {
     try {
-      final Response response = await apiClient.dio.post(
+      final response = await apiClient.dio.post(
         ApiConstants.login,
-        data: {"email": email, "password": password},
+        data: {"email": email, "password": password, "device_name": deviceName},
       );
 
       return ApiResponse<LoginResponseModel>.fromJson(

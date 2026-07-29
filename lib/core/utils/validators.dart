@@ -1,45 +1,82 @@
 class Validators {
-  static String? name(String value) {
-    if (value.trim().isEmpty) {
-      return "Full name is required";
-    }
-    return null;
-  }
+  Validators._();
 
-  static String? email(String value) {
-    if (value.trim().isEmpty) {
-      return "Email is required";
-    }
+  static final RegExp _emailRegex = RegExp(r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$');
 
-    if (!value.contains("@")) {
-      return "Enter valid email";
+  static final RegExp _phoneRegex = RegExp(r'^[0-9]{10}$');
+
+  /// Required Field
+  static String? required(String? value, {String field = 'This field'}) {
+    if (value == null || value.trim().isEmpty) {
+      return '$field is required';
     }
 
     return null;
   }
 
-  static String? password(String value) {
-    if (value.trim().isEmpty) {
-      return "Password is required";
-    }
+  /// Full Name
+  static String? name(String? value) {
+    final error = required(value, field: 'Full name');
 
-    if (value.length < 6) {
-      return "Password must be at least 6 characters";
+    if (error != null) return error;
+
+    if (value!.trim().length < 3) {
+      return 'Enter a valid full name';
     }
 
     return null;
   }
 
-  static String? confirmPassword(
-      String password,
-      String confirmPassword,
-      ) {
-    if (confirmPassword.trim().isEmpty) {
-      return "Confirm password is required";
+  /// Email
+  static String? email(String? value) {
+    final error = required(value, field: 'Email');
+
+    if (error != null) return error;
+
+    if (!_emailRegex.hasMatch(value!.trim())) {
+      return 'Enter a valid email address';
     }
+
+    return null;
+  }
+
+  /// Phone Number
+  static String? phone(String? value) {
+    final error = required(value, field: 'Phone number');
+
+    if (error != null) return error;
+
+    if (!_phoneRegex.hasMatch(value!.trim())) {
+      return 'Enter a valid 10-digit phone number';
+    }
+
+    return null;
+  }
+
+  /// Password
+  static String? password(String? value, {int minLength = 6}) {
+    final error = required(value, field: 'Password');
+
+    if (error != null) return error;
+
+    if (value!.length < minLength) {
+      return 'Password must be at least $minLength characters';
+    }
+
+    return null;
+  }
+
+  /// Confirm Password
+  static String? confirmPassword({
+    required String? password,
+    required String? confirmPassword,
+  }) {
+    final error = required(confirmPassword, field: 'Confirm password');
+
+    if (error != null) return error;
 
     if (password != confirmPassword) {
-      return "Passwords do not match";
+      return 'Passwords do not match';
     }
 
     return null;

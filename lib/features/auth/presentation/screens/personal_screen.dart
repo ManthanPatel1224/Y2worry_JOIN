@@ -562,10 +562,10 @@ class _Step1PersonalState extends State<Step1Personal> {
               Expanded(
                 child: CustomTextField(
                   hintText: "Full Name",
-                  prefixIcon: Icons.person_outline,
+                  // prefixIcon: Icons.person_outline,
                   controller: nameController,
                   enabled: false,
-                  isReadonly: true,
+                  // isReadonly: true,
                 ),
               ),
             ],
@@ -573,25 +573,25 @@ class _Step1PersonalState extends State<Step1Personal> {
           const SizedBox(height: 2),
           CustomTextField(
             hintText: "Email",
-            isReadonly: true,
+            // isReadonly: true,
             controller: emailController,
             enabled: false,
-            prefixIcon: Icons.email_outlined,
+            // prefixIcon: Icons.email_outlined,
           ),
           const SizedBox(height: 2),
           CustomTextField(
             hintText: "Phone *",
             controller: phoneController,
-            prefixIcon: Icons.phone,
+            // prefixIcon: Icons.phone,
             errorText: phoneError,
             maxLength: 10,
             hideCounter: true,
             keyboardType: TextInputType.phone,
             focusNode: phoneFocus,
             textInputAction: TextInputAction.next,
-            onFieldSubmitted: (_) {
-              FocusScope.of(context).requestFocus(addressFocus);
-            },
+            // onFieldSubmitted: (_) {
+            //   FocusScope.of(context).requestFocus(addressFocus);
+            // },
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -599,12 +599,12 @@ class _Step1PersonalState extends State<Step1Personal> {
               Expanded(
                 child: CustomTextField(
                   hintText: "dd/mm/yyyy",
-                  labelText: "Date of Birth",
+
                   errorText: dobError,
-                  isReadonly: true,
+                  // isReadonly: true,
                   onTap: () => _selectDate(context),
                   controller: dobController,
-                  suffixIcon: Icons.calendar_today,
+                  // suffixIcon: Icons.calendar_today,
                 ),
               ),
               const SizedBox(width: 10),
@@ -621,17 +621,16 @@ class _Step1PersonalState extends State<Step1Personal> {
           ),
           CustomTextField(
             hintText: "House / Street Address",
-            labelText: "Address *",
             controller: addressController,
-            maxLine: 4,
+            // maxLine: 4,
             errorText: addressError,
             maxLength: 100,
             hideCounter: true,
             focusNode: addressFocus,
             textInputAction: TextInputAction.next,
-            onFieldSubmitted: (_) {
-              FocusScope.of(context).requestFocus(pincodeFocus);
-            },
+            // onFieldSubmitted: (_) {
+            //   FocusScope.of(context).requestFocus(pincodeFocus);
+            // },
           ),
           Buildselectfield(
             title: selectedState ?? "Select State",

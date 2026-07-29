@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_size.dart';
 
@@ -28,8 +29,8 @@ class AppointmentHeaderCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            AppTheme.primary,
-            AppTheme.secondary,
+            AppColors.primary,
+            AppColors.secondary,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -39,7 +40,7 @@ class AppointmentHeaderCard extends StatelessWidget {
 
         boxShadow: [
           BoxShadow(
-            color: AppTheme.primary.withOpacity(.20),
+            color: AppColors.primary.withOpacity(.20),
             blurRadius: 18,
             offset: const Offset(0, 10),
           ),
@@ -139,7 +140,7 @@ class AppointmentHeaderCard extends StatelessWidget {
 
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
-                        foregroundColor: AppTheme.primary,
+                        foregroundColor: AppColors.primary,
                         elevation: 0,
                         minimumSize: const Size.fromHeight(48),
                         shape: RoundedRectangleBorder(

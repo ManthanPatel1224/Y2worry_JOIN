@@ -110,8 +110,7 @@ void showLogoutBottomSheet(
                   Expanded(
                     child: PrimaryButton(
                       text: "Logout",
-                      color: Colors.red,
-                      onTap: () {
+                      onPressed: () {
                         Navigator.pop(context);
                         onLogout();
                       },

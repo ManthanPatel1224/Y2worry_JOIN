@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:y_to_worry_join/core/theme/app_colors.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_extensions.dart';
@@ -81,7 +82,7 @@ class _AppointmentCardState
         return Colors.red;
 
       default:
-        return AppTheme.primary;
+        return AppColors.primary;
     }
   }
 
@@ -146,7 +147,7 @@ class _AppointmentCardState
                     radius: 28,
 
                     backgroundColor:
-                    AppTheme.primary.withOpacity(.12),
+                    AppColors.primary.withOpacity(.12),
 
                     child: Text(
 
@@ -154,7 +155,7 @@ class _AppointmentCardState
 
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.primary,
+                        color: AppColors.primary,
                         fontSize: 18,
                       ),
                     ),
@@ -382,7 +383,7 @@ class _AppointmentCardState
         Icon(
           icon,
           size: 18,
-          color: AppTheme.primary,
+          color: AppColors.primary,
         ),
 
         SizedBox(
