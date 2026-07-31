@@ -83,7 +83,6 @@ class _LoginScreenState extends State<LoginScreen> {
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
-        resizeToAvoidBottomInset: true,
         body: SafeArea(
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -93,45 +92,47 @@ class _LoginScreenState extends State<LoginScreen> {
               AppSize.w(24),
               MediaQuery.of(context).viewInsets.bottom + AppSize.h(24),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(height: AppSize.h(48)),
+            child: AutofillGroup(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: AppSize.h(44)),
 
-                const LoginHeader(),
+                  const LoginHeader(),
 
-                SizedBox(height: AppSize.h(32)),
+                  SizedBox(height: AppSize.h(30)),
 
-                LoginForm(
-                  emailController: emailController,
-                  passwordController: passwordController,
-                  emailFocus: emailFocus,
-                  passwordFocus: passwordFocus,
-                  emailError: emailError,
-                  passwordError: passwordError,
-                  onLogin: _login,
-                  onEmailChanged: (_) {
-                    if (emailError != null) {
-                      setState(() {
-                        emailError = null;
-                      });
-                    }
-                  },
-                  onPasswordChanged: (_) {
-                    if (passwordError != null) {
-                      setState(() {
-                        passwordError = null;
-                      });
-                    }
-                  },
-                ),
+                  LoginForm(
+                    emailController: emailController,
+                    passwordController: passwordController,
+                    emailFocus: emailFocus,
+                    passwordFocus: passwordFocus,
+                    emailError: emailError,
+                    passwordError: passwordError,
+                    onLogin: _login,
+                    onEmailChanged: (_) {
+                      if (emailError != null) {
+                        setState(() {
+                          emailError = null;
+                        });
+                      }
+                    },
+                    onPasswordChanged: (_) {
+                      if (passwordError != null) {
+                        setState(() {
+                          passwordError = null;
+                        });
+                      }
+                    },
+                  ),
 
-                SizedBox(height: AppSize.h(32)),
+                  SizedBox(height: AppSize.h(24)),
 
-                const LoginFooter(),
+                  const LoginFooter(),
 
-                SizedBox(height: AppSize.h(32)),
-              ],
+                  SizedBox(height: AppSize.h(20)),
+                ],
+              ),
             ),
           ),
         ),

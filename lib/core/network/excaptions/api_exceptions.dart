@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 
 class ApiException implements Exception {
-  final String message;
+  const ApiException(this.message);
 
-  ApiException(this.message);
+  final String message;
 
   @override
   String toString() => message;
@@ -13,34 +13,22 @@ class ApiException implements Exception {
   factory ApiException.fromDio(DioException error) {
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
-        return ApiException(
-          "Connection timed out. Please try again.",
-        );
+        return const ApiException('Connection timed out. Please try again.');
 
       case DioExceptionType.sendTimeout:
-        return ApiException(
-          "Request timed out. Please try again.",
-        );
+        return const ApiException('Request timed out. Please try again.');
 
       case DioExceptionType.receiveTimeout:
-        return ApiException(
-          "Server took too long to respond.",
-        );
+        return const ApiException('Server took too long to respond.');
 
       case DioExceptionType.badCertificate:
-        return ApiException(
-          "Security certificate error.",
-        );
+        return const ApiException('Security certificate error.');
 
       case DioExceptionType.cancel:
-        return ApiException(
-          "Request cancelled.",
-        );
+        return const ApiException('Request cancelled.');
 
       case DioExceptionType.connectionError:
-        return ApiException(
-          "No internet connection.",
-        );
+        return const ApiException('No internet connection.');
 
       case DioExceptionType.badResponse:
         return _handleStatusCode(
@@ -50,56 +38,55 @@ class ApiException implements Exception {
 
       case DioExceptionType.unknown:
         if (error.error is SocketException) {
-          return ApiException(
-            "No internet connection.",
-          );
+          return const ApiException('No internet connection.');
         }
 
-        return ApiException(
-          "Something went wrong.",
-        );
+        return const ApiException('Something went wrong. Please try again.');
     }
   }
 
-  static ApiException _handleStatusCode(
-      int? statusCode,
-      dynamic data,
-      ) {
+  static ApiException _handleStatusCode(int? statusCode, dynamic data) {
+    final message = _extractMessage(data);
+
     switch (statusCode) {
       case 400:
-        return ApiException(
-          data?["message"] ?? "Bad request.",
-        );
+        return ApiException(message ?? 'Bad request.');
 
       case 401:
-        return ApiException(
-          data?["message"] ?? "Session expired.",
-        );
+        return ApiException(message ?? 'Session expired. Please login again.');
 
       case 403:
-        return ApiException(
-          data?["message"] ?? "Access denied.",
-        );
+        return ApiException(message ?? 'Access denied.');
 
       case 404:
-        return ApiException(
-          data?["message"] ?? "Resource not found.",
-        );
+        return ApiException(message ?? 'Resource not found.');
+
+      case 409:
+        return ApiException(message ?? 'Resource already exists.');
 
       case 422:
-        return ApiException(
-          data?["message"] ?? "Validation failed.",
-        );
+        return ApiException(message ?? 'Validation failed.');
 
       case 500:
-        return ApiException(
-          "Internal server error.",
-        );
+        return ApiException(message ?? 'Internal server error.');
+
+      case 503:
+        return ApiException(message ?? 'Service temporarily unavailable.');
 
       default:
-        return ApiException(
-          data?["message"] ?? "Something went wrong.",
-        );
+        return ApiException(message ?? 'Something went wrong.');
     }
+  }
+
+  static String? _extractMessage(dynamic data) {
+    if (data is Map<String, dynamic>) {
+      final message = data['message'];
+
+      if (message is String && message.isNotEmpty) {
+        return message;
+      }
+    }
+
+    return null;
   }
 }

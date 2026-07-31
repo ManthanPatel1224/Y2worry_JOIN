@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:y_to_worry_join/core/theme/app_colors.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/utils/app_size.dart';
 import '../data/models/appointment_model.dart';

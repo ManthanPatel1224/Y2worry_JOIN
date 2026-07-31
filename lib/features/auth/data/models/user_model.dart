@@ -69,8 +69,8 @@ class UserModel {
       dob: json["dob"] ?? "",
 
       address: json["address"] ?? "",
-      latitude: (json["latitude"] ?? 0).toDouble(),
-      longitude: (json["longitude"] ?? 0).toDouble(),
+      latitude: double.tryParse(json["latitude"]?.toString() ?? "") ?? 0,
+      longitude: double.tryParse(json["longitude"]?.toString() ?? "") ?? 0,
 
       city: json["city"] ?? "",
       state: json["state"] ?? "",
@@ -114,4 +114,16 @@ class UserModel {
       "permissions": permissions,
     };
   }
+
+  /// Returns true if the user has uploaded a profile photo.
+  bool get hasProfilePhoto => profilePhotoUrl.isNotEmpty;
+
+  /// Returns the complete formatted address.
+  String get fullAddress => [
+    address,
+    city,
+    state,
+    country,
+    pincode,
+  ].where((value) => value.isNotEmpty).join(", ");
 }

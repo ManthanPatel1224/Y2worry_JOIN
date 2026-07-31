@@ -1,109 +1,68 @@
 import 'package:flutter/material.dart';
 
-import '../../widgets/primary_button.dart';
 import '../constants/app_spacing.dart';
-import '../utils/app_size.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
-    this.icon,
-    this.image,
     required this.title,
-    required this.subtitle,
+    required this.message,
+    this.icon = Icons.inbox_rounded,
     this.buttonText,
     this.onPressed,
-    this.iconSize = 80,
-    this.spacing,
-    this.child,
   });
 
-  /// Optional illustration
-  final Widget? image;
-
-  /// Optional icon
-  final IconData? icon;
-
-  /// Title
   final String title;
-
-  /// Subtitle
-  final String subtitle;
-
-  /// Button
+  final String message;
+  final IconData icon;
   final String? buttonText;
   final VoidCallback? onPressed;
 
-  /// Custom widget below subtitle
-  final Widget? child;
-
-  /// Sizes
-  final double iconSize;
-  final double? spacing;
-
   @override
   Widget build(BuildContext context) {
-    AppSize.init(context);
-
     final theme = Theme.of(context);
-
-    final gap = spacing ?? AppSpacing.lg;
+    final colorScheme = theme.colorScheme;
 
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(
-          AppSize.w(AppSpacing.xl),
-        ),
+        padding: const EdgeInsets.all(AppSpacing.screenPadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (image != null)
-              image!
-            else
-              Icon(
-                icon ?? Icons.inbox_outlined,
-                size: AppSize.w(iconSize),
-                color: theme.colorScheme.outline,
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                color: colorScheme.primary.withOpacity(.08),
+                shape: BoxShape.circle,
               ),
-
-            SizedBox(
-              height: AppSize.h(gap),
+              child: Icon(icon, size: 42, color: colorScheme.primary),
             ),
+
+            const SizedBox(height: AppSpacing.xl),
 
             Text(
               title,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
 
-            SizedBox(
-              height: AppSize.h(AppSpacing.sm),
-            ),
+            const SizedBox(height: AppSpacing.sm),
 
             Text(
-              subtitle,
+              message,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
-                height: 1.5,
               ),
             ),
 
-            if (child != null) ...[
-              SizedBox(
-                height: AppSize.h(AppSpacing.md),
-              ),
-              child!,
-            ],
+            if (buttonText != null && onPressed != null) ...[
+              const SizedBox(height: AppSpacing.xl),
 
-            if (buttonText != null) ...[
-              SizedBox(
-                height: AppSize.h(AppSpacing.xl),
-              ),
-              PrimaryButton(
-                text: buttonText!,
-                onPressed: onPressed,
-              ),
+              FilledButton(onPressed: onPressed, child: Text(buttonText!)),
             ],
           ],
         ),

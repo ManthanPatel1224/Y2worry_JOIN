@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-
-import '../network/services/network_listener.dart';
+import '../network/connectivity/connectivity_listener.dart';
 import 'app_lifecycle.dart';
 
 class AppWrapper extends StatelessWidget {
@@ -13,7 +12,7 @@ class AppWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NetworkListener(
+    return ConnectivityListener(
       child: AppLifecycle(
         child: child,
       ),

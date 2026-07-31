@@ -2,16 +2,14 @@ import '../../../../core/network/response/api_response.dart';
 import '../../../../core/services/local_storage_service.dart';
 import '../datasource/auth_remote_datasource.dart';
 import '../models/login_response_model.dart';
+import '../models/user_model.dart';
 import 'auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource _remoteDataSource;
   final LocalStorageService _localStorage;
 
-  AuthRepositoryImpl(
-      this._remoteDataSource,
-      this._localStorage,
-      );
+  AuthRepositoryImpl(this._remoteDataSource, this._localStorage);
 
   @override
   Future<ApiResponse<LoginResponseModel>> login({
@@ -25,21 +23,42 @@ class AuthRepositoryImpl implements AuthRepository {
       deviceName: deviceName,
     );
 
-    if (response.isSuccess && response.data != null) {
-      await _localStorage.saveToken(
-        response.data!.accessToken,
-      );
+    if (response.isSuccess && response.hasData) {
+      await _localStorage.saveToken(response.data!.accessToken);
 
-      await _localStorage.saveUser(
-        response.data!.user.toJson(),
-      );
+      await _localStorage.saveUser(response.data!.user.toJson());
     }
 
     return response;
   }
 
   @override
-  Future<void> logout() async {
+  UserModel? getCurrentUser() {
+    return _localStorage.currentUser;
+  }
+
+  @override
+  String? getToken() {
+    return _localStorage.token;
+  }
+
+  @override
+  bool get hasSession {
+    return _localStorage.hasSession;
+  }
+
+  @override
+  Future<void> saveUser(UserModel user) async {
+    await _localStorage.saveUser(user.toJson());
+  }
+
+  @override
+  Future<void> clearSession() async {
     await _localStorage.logout();
+  }
+
+  @override
+  Future<void> logout() async {
+    await clearSession();
   }
 }

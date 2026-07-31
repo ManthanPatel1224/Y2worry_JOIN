@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_size.dart';
 
 class LoginHeader extends StatelessWidget {
@@ -14,7 +15,10 @@ class LoginHeader extends StatelessWidget {
 
     return Column(
       children: [
-        Image.asset("assets/logo/logo.png", width: AppSize.w(100)),
+        Image.asset(
+          "assets/logo/logo.png",
+          width: AppSize.w(92),
+        ),
 
         SizedBox(height: AppSize.h(AppSpacing.md)),
 
@@ -22,8 +26,7 @@ class LoginHeader extends StatelessWidget {
           "Welcome Back",
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineMedium?.copyWith(
-            color: theme.colorScheme.onSurface,
-            fontWeight: FontWeight.w700,
+            color: AppColors.heading,
           ),
         ),
 
@@ -32,9 +35,7 @@ class LoginHeader extends StatelessWidget {
         Text(
           "Sign in to continue using Y2Worry.",
           textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+          style: theme.textTheme.bodyMedium,
         ),
       ],
     );

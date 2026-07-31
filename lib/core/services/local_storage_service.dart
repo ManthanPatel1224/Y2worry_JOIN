@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/auth/data/models/user_model.dart';
+
 class LocalStorageService {
   late final SharedPreferences _prefs;
 
@@ -46,18 +48,28 @@ class LocalStorageService {
     await _prefs.setString(userKey, jsonEncode(user));
   }
 
-  Map<String, dynamic>? get user {
+  UserModel? get currentUser {
     final data = _prefs.getString(userKey);
 
     if (data == null) return null;
 
-    return jsonDecode(data) as Map<String, dynamic>;
+    return UserModel.fromJson(jsonDecode(data) as Map<String, dynamic>);
   }
 
-  bool get hasUser => user != null;
+  bool get hasUser => currentUser != null;
 
   Future<void> removeUser() async {
     await _prefs.remove(userKey);
+  }
+
+  //==================================================
+  // SESSION
+  //==================================================
+
+  bool get hasSession => hasToken && hasUser;
+
+  Future<void> logout() async {
+    await Future.wait([removeToken(), removeUser()]);
   }
 
   //==================================================
@@ -89,15 +101,6 @@ class LocalStorageService {
   }
 
   String get language => _prefs.getString(languageKey) ?? 'en';
-
-  //==================================================
-  // SESSION
-  //==================================================
-
-  Future<void> logout() async {
-    await removeToken();
-    await removeUser();
-  }
 
   //==================================================
   // CLEAR STORAGE

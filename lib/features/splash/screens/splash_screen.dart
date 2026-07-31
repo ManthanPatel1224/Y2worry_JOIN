@@ -3,14 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/utils/app_size.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../auth/presentation/viewmodels/auth_viewModel.dart';
 import '../viewmodels/splash_viewModel.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() =>
-      _SplashScreenState();
+  State<SplashScreen> createState() => _SplashScreenState();
 }
 
 class _SplashScreenState extends State<SplashScreen>
@@ -38,12 +39,7 @@ class _SplashScreenState extends State<SplashScreen>
     _scaleAnimation = Tween<double>(
       begin: .8,
       end: 1,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeOutBack,
-      ),
-    );
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
     _controller.forward();
 
@@ -53,18 +49,14 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _initialize() async {
-    final provider =
-    context.read<SplashViewModel>();
+    final splash = context.read<SplashViewModel>();
+    final auth = context.read<AuthViewModel>();
 
-    final route =
-    await provider.initializeApp();
+    final route = await splash.initializeApp(auth);
 
     if (!mounted) return;
 
-    Navigator.pushReplacementNamed(
-      context,
-      route,
-    );
+    Navigator.pushReplacementNamed(context, route);
   }
 
   @override
@@ -80,15 +72,12 @@ class _SplashScreenState extends State<SplashScreen>
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Color(0xff2572BC),
-        statusBarIconBrightness:
-        Brightness.light,
-        statusBarBrightness:
-        Brightness.dark,
+        statusBarColor: AppColors.primary,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor:
-        const Color(0xff2572BC),
+        backgroundColor: const Color(0xff2572BC),
 
         body: SafeArea(
           child: Center(
@@ -97,28 +86,21 @@ class _SplashScreenState extends State<SplashScreen>
               child: ScaleTransition(
                 scale: _scaleAnimation,
                 child: Column(
-                  mainAxisAlignment:
-                  MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-
                     /// Logo
-
                     Container(
                       height: AppSize.w(120),
                       width: AppSize.w(120),
-                      padding: EdgeInsets.all(
-                        AppSize.w(18),
-                      ),
+                      padding: EdgeInsets.all(AppSize.w(18)),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black
-                                .withOpacity(.15),
+                            color: Colors.black.withOpacity(.15),
                             blurRadius: 25,
-                            offset:
-                            const Offset(0, 10),
+                            offset: const Offset(0, 10),
                           ),
                         ],
                       ),
@@ -131,9 +113,7 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
 
-                    SizedBox(
-                      height: AppSize.h(30),
-                    ),
+                    SizedBox(height: AppSize.h(30)),
 
                     Text(
                       "Y2Worry Join",
@@ -145,9 +125,7 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
 
-                    SizedBox(
-                      height: AppSize.h(10),
-                    ),
+                    SizedBox(height: AppSize.h(10)),
 
                     Text(
                       "Professional Dashboard",
@@ -158,29 +136,21 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
 
-                    SizedBox(
-                      height: AppSize.h(40),
-                    ),
+                    SizedBox(height: AppSize.h(40)),
 
                     const SizedBox(height: 8),
 
                     Text(
                       "Version 1.0.0",
-                      style: TextStyle(
-                        color: Colors.white54,
-                        fontSize: 11,
-                      ),
+                      style: TextStyle(color: Colors.white54, fontSize: 11),
                     ),
 
-                    SizedBox(
-                      height: AppSize.h(8),
-                    ),
+                    SizedBox(height: AppSize.h(8)),
 
                     SizedBox(
                       height: 30,
                       width: 30,
-                      child:
-                      const CircularProgressIndicator(
+                      child: const CircularProgressIndicator(
                         strokeWidth: 2.8,
                         color: Colors.white,
                       ),

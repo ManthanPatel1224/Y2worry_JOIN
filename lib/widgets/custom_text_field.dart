@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/theme/app_colors.dart';
+
 class CustomTextField extends StatefulWidget {
   const CustomTextField({
     super.key,
@@ -59,6 +61,7 @@ class CustomTextField extends StatefulWidget {
   final bool enabled;
   final bool autofocus;
   final bool hideCounter;
+
   final Color? fillColor;
 
   final TextInputType? keyboardType;
@@ -90,6 +93,24 @@ class CustomTextField extends StatefulWidget {
 class _CustomTextFieldState extends State<CustomTextField> {
   bool _obscureText = true;
 
+  Color _fillColor(BuildContext context) {
+    final theme = Theme.of(context);
+
+    if (widget.fillColor != null) {
+      return widget.fillColor!;
+    }
+
+    if (!widget.enabled) {
+      return theme.disabledColor.withValues(alpha: 0.08);
+    }
+
+    if (widget.readOnly) {
+      return theme.colorScheme.surfaceContainerHighest;
+    }
+
+    return theme.colorScheme.surface;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -111,28 +132,27 @@ class _CustomTextFieldState extends State<CustomTextField> {
                   const TextSpan(
                     text: " *",
                     style: TextStyle(
-                      color: Colors.red,
+                      color: AppColors.error,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
               ],
             ),
           ),
-
           const SizedBox(height: 8),
         ],
-
         TextFormField(
           controller: widget.controller,
           initialValue: widget.controller == null ? widget.initialValue : null,
-
           focusNode: widget.focusNode,
-
           keyboardType: widget.keyboardType,
           textInputAction: widget.textInputAction,
           textCapitalization: widget.textCapitalization,
 
-          obscureText: widget.isPassword ? _obscureText : false,
+          enableSuggestions: !widget.isPassword,
+          autocorrect: !widget.isPassword,
+
+          obscureText: widget.isPassword && _obscureText,
 
           readOnly: widget.readOnly,
           enabled: widget.enabled,
@@ -148,44 +168,41 @@ class _CustomTextFieldState extends State<CustomTextField> {
           validator: widget.validator,
 
           onTap: widget.onTap,
-
           onChanged: widget.onChanged,
-
           onEditingComplete: widget.onEditingComplete,
 
           onFieldSubmitted: (value) {
             widget.onSubmitted?.call(value);
 
             if (widget.nextFocusNode != null) {
-              widget.nextFocusNode!.requestFocus();
-            } else {
-              FocusScope.of(context).unfocus();
+              FocusScope.of(context).requestFocus(widget.nextFocusNode);
+              return;
             }
+
+            FocusScope.of(context).unfocus();
           },
 
-          style: theme.textTheme.bodyMedium,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
 
           cursorColor: theme.colorScheme.primary,
+          textAlignVertical: TextAlignVertical.center,
 
           decoration: InputDecoration(
             hintText: widget.hintText,
-            labelText: widget.labelText,
+            labelText: widget.labelText ?? widget.hintText,
             helperText: widget.helperText,
             errorText: widget.errorText,
             counterText: widget.hideCounter ? '' : null,
 
             filled: true,
-            fillColor:
-                widget.fillColor ??
-                (!widget.enabled
-                    ? Colors.grey.shade100
-                    : widget.readOnly
-                    ? Colors.grey.shade50
-                    : null),
+            fillColor: _fillColor(context),
 
             contentPadding: widget.contentPadding,
+
             prefixIcon: widget.prefixIcon,
-            suffixIcon: _buildSuffixIcon(),
+            suffixIcon: _buildSuffixIcon(context),
 
             alignLabelWithHint: widget.maxLines > 1,
           ),
@@ -194,19 +211,22 @@ class _CustomTextFieldState extends State<CustomTextField> {
     );
   }
 
-  Widget? _buildSuffixIcon() {
+  Widget? _buildSuffixIcon(BuildContext context) {
     if (widget.isPassword) {
       return IconButton(
+        splashRadius: 22,
         onPressed: () {
           setState(() {
             _obscureText = !_obscureText;
           });
         },
         icon: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 180),
+          duration: const Duration(milliseconds: 220),
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: Curves.easeIn,
           transitionBuilder: (child, animation) {
-            return ScaleTransition(
-              scale: animation,
+            return RotationTransition(
+              turns: Tween(begin: 0.9, end: 1.0).animate(animation),
               child: FadeTransition(opacity: animation, child: child),
             );
           },
@@ -214,19 +234,26 @@ class _CustomTextFieldState extends State<CustomTextField> {
             _obscureText
                 ? Icons.visibility_off_outlined
                 : Icons.visibility_outlined,
-            key: ValueKey<bool>(_obscureText),
+            key: ValueKey(_obscureText),
+            color: Theme.of(context).hintColor,
           ),
         ),
       );
     }
 
     if (widget.suffixIcon != null) {
-      return GestureDetector(
+      return InkWell(
         onTap: widget.onSuffixTap,
-        behavior: HitTestBehavior.opaque,
+        borderRadius: BorderRadius.circular(24),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Center(widthFactor: 1, child: widget.suffixIcon!),
+          child: Center(
+            widthFactor: 1,
+            child: IconTheme(
+              data: IconThemeData(color: Theme.of(context).hintColor),
+              child: widget.suffixIcon!,
+            ),
+          ),
         ),
       );
     }

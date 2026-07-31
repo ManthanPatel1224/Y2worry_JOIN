@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart' as provider;
 
 import 'core/app/app_wrapper.dart';
 import 'core/di/injection.dart';
-import 'core/network/services/network_provider.dart';
-import 'core/network/services/network_service.dart';
 import 'core/services/local_storage_service.dart';
 import 'core/services/navigation_service.dart';
 import 'core/theme/app_theme.dart';
@@ -30,45 +29,34 @@ Future<void> main() async {
   await getIt<LocalStorageService>().init();
 
   runApp(
-    MultiProvider(
-      providers: [
-        /// Theme
-        ChangeNotifierProvider(
-          create: (_) {
-            return ThemeProvider(getIt<LocalStorageService>());
-          },
-        ),
-
-        /// Splash
-        ChangeNotifierProvider(
-          create: (_) {
-            final service = getIt<SplashService>();
-
-            return SplashViewModel(service);
-          },
-        ),
-
-        /// Intro
-        ChangeNotifierProvider(
-          create: (_) => IntroViewModel(
-            getIt<IntroService>(),
-            getIt<LocalStorageService>(),
+    ProviderScope(
+      child: provider.MultiProvider(
+        providers: [
+          /// Theme
+          provider.ChangeNotifierProvider(
+            create: (_) => ThemeProvider(getIt<LocalStorageService>()),
           ),
-        ),
 
-        /// Network
-        ChangeNotifierProvider(
-          create: (_) {
-            return NetworkProvider(getIt<NetworkService>());
-          },
-        ),
+          /// Splash
+          provider.ChangeNotifierProvider(
+            create: (_) => SplashViewModel(getIt<SplashService>()),
+          ),
 
-        /// Authentication
-        ChangeNotifierProvider(
-          create: (_) => AuthViewModel(getIt<AuthRepository>()),
-        ),
-      ],
-      child: const MyApp(),
+          /// Intro
+          provider.ChangeNotifierProvider(
+            create: (_) => IntroViewModel(
+              getIt<IntroService>(),
+              getIt<LocalStorageService>(),
+            ),
+          ),
+
+          /// Authentication
+          provider.ChangeNotifierProvider(
+            create: (_) => AuthViewModel(getIt<AuthRepository>()),
+          ),
+        ],
+        child: const MyApp(),
+      ),
     ),
   );
 }
@@ -78,7 +66,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = context.watch<ThemeProvider>();
+    final themeProvider = provider.Provider.of<ThemeProvider>(context);
 
     return MaterialApp(
       navigatorKey: NavigationService.navigatorKey,

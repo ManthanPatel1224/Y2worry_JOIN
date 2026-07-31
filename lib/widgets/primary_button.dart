@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_colors.dart';
-
 enum ButtonVariant { primary, outlined, text, danger }
 
 class PrimaryButton extends StatefulWidget {
@@ -15,42 +13,31 @@ class PrimaryButton extends StatefulWidget {
     this.enabled = true,
     this.leading,
     this.trailing,
-
-    /// Legacy support
     this.icon,
-
+    this.textColor,
     this.width,
-    this.height = 52,
+    this.height = 54,
     this.expand = true,
     this.child,
     this.style,
   });
 
   final String text;
-
   final VoidCallback? onPressed;
-
   final ButtonVariant variant;
-
   final bool isLoading;
-
   final String? loadingText;
-
   final bool enabled;
+  final Color? textColor;
 
-  /// Preferred icon
   final Widget? leading;
-
-  /// Preferred icon
   final Widget? trailing;
 
   /// Backward compatibility
   final Widget? icon;
 
   final double? width;
-
   final double height;
-
   final bool expand;
 
   final Widget? child;
@@ -61,11 +48,22 @@ class PrimaryButton extends StatefulWidget {
   State<PrimaryButton> createState() => _PrimaryButtonState();
 }
 
-class _PrimaryButtonState extends State<PrimaryButton>
-    with SingleTickerProviderStateMixin {
+class _PrimaryButtonState extends State<PrimaryButton> {
   bool _pressed = false;
 
-  bool get _canPress => widget.enabled && !widget.isLoading;
+  bool get _canPress => widget.enabled;
+
+  Color _textColor(BuildContext context) {
+    switch (widget.variant) {
+      case ButtonVariant.primary:
+      case ButtonVariant.danger:
+        return Colors.white;
+
+      case ButtonVariant.outlined:
+      case ButtonVariant.text:
+        return Theme.of(context).colorScheme.primary;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,16 +91,23 @@ class _PrimaryButtonState extends State<PrimaryButton>
       ),
     );
 
-    return widget.expand
-        ? SizedBox(width: double.infinity, height: widget.height, child: button)
-        : SizedBox(width: widget.width, height: widget.height, child: button);
+    return SizedBox(
+      width: widget.expand ? double.infinity : widget.width,
+      height: widget.height,
+      child: button,
+    );
   }
 
   Widget _buildButton(BuildContext context) {
     switch (widget.variant) {
       case ButtonVariant.primary:
         return ElevatedButton(
-          onPressed: _canPress ? widget.onPressed : null,
+          onPressed: _canPress
+              ? () {
+            if (widget.isLoading) return;
+            widget.onPressed?.call();
+          }
+              : null,
           style: widget.style,
           child: _animatedChild(context),
         );
@@ -125,9 +130,14 @@ class _PrimaryButtonState extends State<PrimaryButton>
         return ElevatedButton(
           onPressed: _canPress ? widget.onPressed : null,
           style:
-              widget.style ??
+              widget.style?.copyWith(
+                backgroundColor: WidgetStatePropertyAll(
+                  Theme.of(context).colorScheme.error,
+                ),
+                foregroundColor: const WidgetStatePropertyAll(Colors.white),
+              ) ??
               ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
+                backgroundColor: Theme.of(context).colorScheme.error,
                 foregroundColor: Colors.white,
               ),
           child: _animatedChild(context),
@@ -144,7 +154,7 @@ class _PrimaryButtonState extends State<PrimaryButton>
         return FadeTransition(
           opacity: animation,
           child: ScaleTransition(
-            scale: Tween<double>(begin: 0.96, end: 1).animate(animation),
+            scale: Tween(begin: 0.96, end: 1.0).animate(animation),
             child: child,
           ),
         );
@@ -165,16 +175,15 @@ class _PrimaryButtonState extends State<PrimaryButton>
           width: 18,
           height: 18,
           child: CircularProgressIndicator(
-            strokeWidth: 2.2,
-            valueColor: AlwaysStoppedAnimation<Color>(_loaderColor(context)),
+            strokeWidth: 2.4,
+            color: widget.textColor ?? _textColor(context),
           ),
         ),
         const SizedBox(width: 12),
         Text(
           widget.loadingText ?? 'Please wait...',
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: _loaderColor(context),
+            color: widget.textColor ?? _textColor(context),
           ),
         ),
       ],
@@ -200,9 +209,11 @@ class _PrimaryButtonState extends State<PrimaryButton>
             widget.text,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: widget.textColor ?? _textColor(context),
+            ),
           ),
         ),
 
@@ -212,17 +223,5 @@ class _PrimaryButtonState extends State<PrimaryButton>
         ],
       ],
     );
-  }
-
-  Color _loaderColor(BuildContext context) {
-    switch (widget.variant) {
-      case ButtonVariant.primary:
-      case ButtonVariant.danger:
-        return Colors.white;
-
-      case ButtonVariant.outlined:
-      case ButtonVariant.text:
-        return AppColors.primary;
-    }
   }
 }

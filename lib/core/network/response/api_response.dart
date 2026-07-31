@@ -1,8 +1,6 @@
 class ApiResponse<T> {
   final bool success;
-
   final String message;
-
   final T? data;
 
   const ApiResponse({required this.success, required this.message, this.data});
@@ -12,25 +10,30 @@ class ApiResponse<T> {
     T Function(dynamic json) fromJson,
   ) {
     return ApiResponse<T>(
-      success: json["success"] ?? false,
-      message: json["message"] ?? "",
-      data: json["data"] != null ? fromJson(json["data"]) : null,
+      success: json['success'] ?? false,
+      message: json['message'] ?? '',
+      data: json['data'] != null ? fromJson(json['data']) : null,
     );
   }
 
-  /// ---------------------------------------
-  /// Convenience Getters
-  /// ---------------------------------------
-
-  /// Returns true when the API call was successful.
   bool get isSuccess => success;
 
-  /// Returns true when the API call failed.
   bool get isFailure => !success;
 
-  /// Returns true if response contains data.
   bool get hasData => data != null;
 
-  /// Returns true if response contains no data.
   bool get hasNoData => data == null;
+
+  ApiResponse<T> copyWith({bool? success, String? message, T? data}) {
+    return ApiResponse<T>(
+      success: success ?? this.success,
+      message: message ?? this.message,
+      data: data ?? this.data,
+    );
+  }
+
+  @override
+  String toString() {
+    return 'ApiResponse(success: $success, message: $message, data: $data)';
+  }
 }

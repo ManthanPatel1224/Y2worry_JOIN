@@ -18,7 +18,11 @@ class AuthViewModel extends ChangeNotifier {
 
   UserModel? get user => _user;
 
-  bool get isLoggedIn => _user != null;
+  bool get hasSession => _repository.hasSession;
+
+  String? get token => _repository.getToken();
+
+  bool get isLoggedIn => hasSession && _user != null;
 
   Future<bool> login({required String email, required String password}) async {
     if (_isLoading) return false;
@@ -34,7 +38,9 @@ class AuthViewModel extends ChangeNotifier {
       );
 
       if (response.isSuccess && response.hasData) {
-        _user = response.data!.user;
+        await updateUser(response.data!.user);
+        _error = null;
+
         return true;
       }
 
@@ -53,10 +59,48 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    await _repository.logout();
+    await _repository.clearSession();
 
     _user = null;
     _error = null;
+
+    notifyListeners();
+  }
+
+  Future<bool> restoreSession() async {
+    if (!_repository.hasSession) {
+      _user = null;
+      notifyListeners();
+      return false;
+    }
+
+    _user = _repository.getCurrentUser();
+    _error = null;
+
+    final user = _repository.getCurrentUser();
+
+    if (user == null) {
+      await _repository.clearSession();
+
+      _user = null;
+
+      notifyListeners();
+
+      return false;
+    }
+
+    _user = user;
+    _error = null;
+
+    notifyListeners();
+
+    return true;
+  }
+
+  Future<void> updateUser(UserModel user) async {
+    _user = user;
+
+    await _repository.saveUser(user);
 
     notifyListeners();
   }

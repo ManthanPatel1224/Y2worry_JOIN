@@ -20,54 +20,35 @@ class AppInputTheme {
       vertical: AppSpacing.md,
     ),
 
-    hintStyle: const TextStyle(
-      color: AppColors.hint,
-    ),
+    hintStyle: const TextStyle(color: AppColors.hint),
 
-    labelStyle: const TextStyle(
-      color: AppColors.textSecondary,
-    ),
+    labelStyle: const TextStyle(color: AppColors.textSecondary),
 
-    errorStyle: const TextStyle(
-      color: AppColors.error,
-    ),
+    errorStyle: const TextStyle(color: AppColors.error),
 
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(
-        AppRadius.textField,
-      ),
-      borderSide: const BorderSide(
-        color: AppColors.border,
-      ),
+      borderRadius: BorderRadius.circular(AppRadius.textField),
+      borderSide: const BorderSide(color: AppColors.border),
     ),
 
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(
-        AppRadius.textField,
-      ),
-      borderSide: const BorderSide(
-        color: AppColors.primary,
-        width: 1.5,
-      ),
+      borderRadius: BorderRadius.circular(AppRadius.textField),
+      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+    ),
+
+    disabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.textField),
+      borderSide: const BorderSide(color: AppColors.border),
     ),
 
     errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(
-        AppRadius.textField,
-      ),
-      borderSide: const BorderSide(
-        color: AppColors.error,
-      ),
+      borderRadius: BorderRadius.circular(AppRadius.textField),
+      borderSide: const BorderSide(color: AppColors.error),
     ),
 
     focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(
-        AppRadius.textField,
-      ),
-      borderSide: const BorderSide(
-        color: AppColors.error,
-        width: 1.5,
-      ),
+      borderRadius: BorderRadius.circular(AppRadius.textField),
+      borderSide: const BorderSide(color: AppColors.error, width: 1.5),
     ),
   );
 
@@ -84,54 +65,35 @@ class AppInputTheme {
       vertical: AppSpacing.md,
     ),
 
-    hintStyle: const TextStyle(
-      color: AppColors.darkHint,
-    ),
+    hintStyle: const TextStyle(color: AppColors.darkHint),
 
-    labelStyle: const TextStyle(
-      color: AppColors.darkTextSecondary,
-    ),
+    labelStyle: const TextStyle(color: AppColors.darkTextSecondary),
 
-    errorStyle: const TextStyle(
-      color: AppColors.error,
-    ),
+    errorStyle: const TextStyle(color: AppColors.error),
 
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(
-        AppRadius.textField,
-      ),
-      borderSide: const BorderSide(
-        color: AppColors.darkBorder,
-      ),
+      borderRadius: BorderRadius.circular(AppRadius.textField),
+      borderSide: const BorderSide(color: AppColors.darkBorder),
     ),
 
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(
-        AppRadius.textField,
-      ),
-      borderSide: const BorderSide(
-        color: AppColors.primary,
-        width: 1.5,
-      ),
+      borderRadius: BorderRadius.circular(AppRadius.textField),
+      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+    ),
+
+    disabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.textField),
+      borderSide: const BorderSide(color: AppColors.darkBorder),
     ),
 
     errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(
-        AppRadius.textField,
-      ),
-      borderSide: const BorderSide(
-        color: AppColors.error,
-      ),
+      borderRadius: BorderRadius.circular(AppRadius.textField),
+      borderSide: const BorderSide(color: AppColors.error),
     ),
 
     focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(
-        AppRadius.textField,
-      ),
-      borderSide: const BorderSide(
-        color: AppColors.error,
-        width: 1.5,
-      ),
+      borderRadius: BorderRadius.circular(AppRadius.textField),
+      borderSide: const BorderSide(color: AppColors.error, width: 1.5),
     ),
   );
 }

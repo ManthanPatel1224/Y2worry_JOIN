@@ -7,19 +7,22 @@ class SplashService {
   SplashService(this._localStorage);
 
   Future<String> getInitialRoute() async {
-    await Future.delayed(const Duration(seconds: 2));
+    // Keep the splash visible long enough for the animation.
+    await Future.delayed(
+      const Duration(seconds: 2),
+    );
 
     /// First App Launch
     if (_localStorage.isFirstLaunch) {
       return AppRoutes.intro;
     }
 
-    /// Already Logged In
-    if (_localStorage.isLoggedIn) {
+    /// Existing Session
+    if (_localStorage.hasSession) {
       return AppRoutes.main;
     }
 
-    /// Default
+    /// Login
     return AppRoutes.login;
   }
 }

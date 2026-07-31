@@ -1,24 +1,26 @@
 import 'package:dio/dio.dart';
 
-import '../constants/api_constants.dart';
+import '../../constants/api_paths.dart';
 import '../constants/network_constants.dart';
-import '../interceptor/dio_interceptor.dart';
+import '../interceptors/dio_interceptor.dart';
 
 class ApiClient {
-  final Dio dio;
-
-  ApiClient() : dio = Dio(
-    BaseOptions(
-      baseUrl: ApiConstants.baseUrl,
-      connectTimeout: NetworkConstants.connectTimeout,
-      receiveTimeout: NetworkConstants.receiveTimeout,
-      headers: {
-        NetworkConstants.accept: NetworkConstants.applicationJson,
-        NetworkConstants.contentType:
-        NetworkConstants.applicationJson,
-      },
-    ),
-  ) {
+  ApiClient()
+    : dio = Dio(
+        BaseOptions(
+          baseUrl: ApiConstants.baseUrl,
+          connectTimeout: NetworkConstants.connectTimeout,
+          receiveTimeout: NetworkConstants.receiveTimeout,
+          sendTimeout: NetworkConstants.sendTimeout,
+          responseType: ResponseType.json,
+          headers: NetworkConstants.defaultHeaders,
+          validateStatus: (status) {
+            return status != null && status < 500;
+          },
+        ),
+      ) {
     dio.interceptors.add(DioInterceptor());
   }
+
+  final Dio dio;
 }

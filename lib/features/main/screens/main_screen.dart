@@ -1,48 +1,69 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/navigation/navigation_provider.dart';
+import '../../../core/network/connectivity/connectivity_listener.dart';
 
 import '../../../widgets/navigation/bottom_nav_bar_widget.dart';
+
 import '../../appointment/screens/apppintment_screen.dart';
 import '../../earning/screens/earning_screen.dart';
-import '../../home/screens/home_screen.dart';
+import '../../home/presentation/providers/home_provider.dart';
+import '../../home/presentation/screens/home_screen.dart';
 import '../../message/screens/message_screen.dart';
 import '../../profile/screens/profile_screen.dart';
 
-class MainScreen extends StatefulWidget {
+class MainScreen extends ConsumerWidget {
   const MainScreen({super.key});
 
   @override
-  State<MainScreen> createState() => _MainScreenState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentIndex = ref.watch(navigationIndexProvider);
 
-class _MainScreenState extends State<MainScreen> {
-  int currentIndex = 0;
+    const pages = [
+      HomeScreen(),
+      AppointmentScreen(),
+      EarningsScreen(),
+      MessageScreen(),
+      ProfileScreen(),
+    ];
 
-  final List<Widget> pages = const [
-    HomeScreen(),
+    Future<void> refreshCurrentScreen() async {
+      switch (currentIndex) {
+        case 0:
+          await ref.read(homeProvider.notifier).refresh();
+          break;
 
-    AppointmentScreen(),
+        // TODO: Add remaining providers when implemented.
+        //
+        // case 1:
+        //   await ref.read(appointmentProvider.notifier).refresh();
+        //   break;
+        //
+        // case 2:
+        //   await ref.read(earningProvider.notifier).refresh();
+        //   break;
+        //
+        // case 3:
+        //   await ref.read(messageProvider.notifier).refresh();
+        //   break;
+        //
+        // case 4:
+        //   await ref.read(profileProvider.notifier).refresh();
+        //   break;
+      }
+    }
 
-    EarningsScreen(),
-
-    MessageScreen(),
-
-    ProfileScreen(),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: currentIndex, children: pages),
-
+      body: ConnectivityListener(
+        onReconnect: refreshCurrentScreen,
+        child: IndexedStack(index: currentIndex, children: pages),
+      ),
       bottomNavigationBar: BottomNavigationBarWidget(
         currentIndex: currentIndex,
-
         unreadCount: 3,
-
         onTap: (index) {
-          setState(() {
-            currentIndex = index;
-          });
+          ref.read(navigationIndexProvider.notifier).state = index;
         },
       ),
     );

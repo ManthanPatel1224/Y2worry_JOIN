@@ -37,9 +37,8 @@ class LoginForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppSize.init(context);
-
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CustomTextField(
           hintText: "Email",
@@ -48,15 +47,15 @@ class LoginForm extends StatelessWidget {
           keyboardType: TextInputType.emailAddress,
           focusNode: emailFocus,
           nextFocusNode: passwordFocus,
-          autofillHints: const [
-            AutofillHints.email,
-          ],
+          autofillHints: const [AutofillHints.email],
           errorText: emailError,
           textCapitalization: TextCapitalization.none,
           textInputAction: TextInputAction.next,
           prefixIcon: const Icon(Icons.email_outlined),
           onChanged: onEmailChanged,
         ),
+
+        SizedBox(height: AppSize.h(AppSpacing.md)),
 
         CustomTextField(
           hintText: "Password",
@@ -66,9 +65,7 @@ class LoginForm extends StatelessWidget {
           isPassword: true,
           textCapitalization: TextCapitalization.none,
           errorText: passwordError,
-          autofillHints: const [
-            AutofillHints.password,
-          ],
+          autofillHints: const [AutofillHints.password],
           textInputAction: TextInputAction.done,
           prefixIcon: const Icon(Icons.lock_outline),
           onChanged: onPasswordChanged,
@@ -81,6 +78,7 @@ class LoginForm extends StatelessWidget {
           builder: (context, controller, _) {
             return PrimaryButton(
               text: "Login",
+              textColor: Colors.white,
               isLoading: controller.isLoading,
               onPressed: controller.isLoading ? null : onLogin,
             );

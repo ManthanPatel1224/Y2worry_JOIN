@@ -11,6 +11,13 @@ class ApiConstants {
   static const String login = "/auth/login";
 
   /// ==========================
+  /// DASHBOARD
+  /// ==========================
+
+  static const String dashboard =
+      "/professional/dashboard";
+
+  /// ==========================
   /// APPOINTMENTS
   /// ==========================
 

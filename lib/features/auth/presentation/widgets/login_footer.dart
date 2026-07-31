@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/utils/app_size.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../routes/app_route.dart';
 
 class LoginFooter extends StatelessWidget {
@@ -8,8 +8,6 @@ class LoginFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppSize.init(context);
-
     final theme = Theme.of(context);
 
     return Row(
@@ -21,19 +19,24 @@ class LoginFooter extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        GestureDetector(
+        InkWell(
+          borderRadius: BorderRadius.circular(6),
           onTap: () {
             Navigator.pushReplacementNamed(context, AppRoutes.signup);
           },
-          child: Text(
-            "Sign Up",
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.w600,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+            child: Text(
+              "Sign Up",
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
       ],
     );
+
   }
 }
