@@ -1,726 +1,602 @@
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-
-import '../../../../core/utils/app_size.dart';
-import '../../../../widgets/buildSelectField.dart';
-import '../../../../widgets/custom_text_field.dart';
 import 'package:image_picker/image_picker.dart';
 
-class Step1Personal extends StatefulWidget {
-  final Map<String, dynamic>? userData;
+import '../../../../core/constants/google_api_constants.dart';
+import '../../../../core/utils/app_size.dart';
+import '../../../../core/utils/validators.dart';
+import '../../data/models/signup_address_model.dart';
+import '../../data/models/signup_request_model.dart';
+import '../widgets/step_one/address_information_section.dart';
+import '../widgets/step_one/personal_information_section.dart';
 
-  const Step1Personal({
-    super.key,
-    this.userData,
-  });
+class Step1Personal extends StatefulWidget {
+  const Step1Personal({super.key, required this.signupData});
+
+  final SignupRequestModel signupData;
 
   @override
-  State<Step1Personal> createState() => _Step1PersonalState();
+  Step1PersonalState createState() => Step1PersonalState();
 }
 
-class _Step1PersonalState extends State<Step1Personal> {
-  final nameController = TextEditingController();
-  final emailController = TextEditingController();
-  final phoneController = TextEditingController();
-  final dobController = TextEditingController();
-  final addressController = TextEditingController();
-  final stateController = TextEditingController();
-  final cityController = TextEditingController();
-  final pincodeController = TextEditingController();
+class Step1PersonalState extends State<Step1Personal> {
+  // ==================================================
+  // Controllers
+  // ==================================================
 
-  final phoneFocus = FocusNode();
-  final addressFocus = FocusNode();
-  final pincodeFocus = FocusNode();
+  late final TextEditingController _nameController;
+  late final TextEditingController _emailController;
+  late final TextEditingController _phoneController;
+  late final TextEditingController _dobController;
+  late final TextEditingController _addressController;
+  late final TextEditingController _pincodeController;
 
-  String? phoneError;
-  String? dobError;
-  String? genderError;
-  String? addressError;
-  String? stateError;
-  String? cityError;
-  String? pincodeError;
+  // ==================================================
+  // Focus Nodes
+  // ==================================================
 
-  String? selectedCity;
+  late final FocusNode _phoneFocusNode;
+  late final FocusNode _dobFocusNode;
+  late final FocusNode _addressFocusNode;
+  late final FocusNode _pincodeFocusNode;
 
-  String password = "";
+  // ==================================================
+  // Personal Information
+  // ==================================================
+
+  String? _gender;
+
+  // ==================================================
+  // Address Information
+  // ==================================================
+
+  String? _country;
+  String? _state;
+  String? _city;
+
+  // ==================================================
+  // Profile
+  // ==================================================
+
+  File? _profileFile;
+  String? _profileFileName;
+
+  // ==================================================
+  // Errors
+  // ==================================================
+
+  String? _profileError;
+  String? _phoneError;
+  String? _genderError;
+  String? _dobError;
+  String? _addressError;
+  String? _pincodeError;
+
+  // ==================================================
+  // Image Picker
+  // ==================================================
+
+  final ImagePicker _imagePicker = ImagePicker();
+
+  // ==================================================
+  // Init
+  // ==================================================
 
   @override
   void initState() {
     super.initState();
 
-    nameController.text =
-        widget.userData?["name"] ?? "";
+    // --------------------------------------------------
+    // Controllers
+    // --------------------------------------------------
 
-    emailController.text =
-        widget.userData?["email"] ?? "";
-
-    password =
-        widget.userData?["password"] ?? "";
-  }
-
-  final List<String> cities = [
-    "Ahmedabad",
-    "Surat",
-    "Vadodara",
-    "Rajkot",
-    "Bhavnagar",
-  ];
-
-  Future<void> _selectDate(BuildContext context) async {
-    DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(1950),
-      lastDate: DateTime(2100),
+    _nameController = TextEditingController(
+      text: widget.signupData.fullName ?? '',
     );
 
-    if (picked != null) {
-      dobController.text = "${picked.day}/${picked.month}/${picked.year}";
+    _emailController = TextEditingController(
+      text: widget.signupData.email ?? '',
+    );
+
+    _phoneController = TextEditingController(
+      text: widget.signupData.phone ?? '',
+    );
+
+    _dobController = TextEditingController(
+      text: widget.signupData.dateOfBirth ?? '',
+    );
+
+    _addressController = TextEditingController(
+      text: widget.signupData.address ?? '',
+    );
+
+    _pincodeController = TextEditingController(
+      text: widget.signupData.pincode ?? '',
+    );
+
+    // --------------------------------------------------
+    // Focus Nodes
+    // --------------------------------------------------
+
+    _phoneFocusNode = FocusNode();
+    _dobFocusNode = FocusNode();
+    _addressFocusNode = FocusNode();
+    _pincodeFocusNode = FocusNode();
+
+    // --------------------------------------------------
+    // Auto Scroll When Keyboard Focus Changes
+    // --------------------------------------------------
+
+    _phoneFocusNode.addListener(_handleFocusChange);
+    _dobFocusNode.addListener(_handleFocusChange);
+    _addressFocusNode.addListener(_handleFocusChange);
+    _pincodeFocusNode.addListener(_handleFocusChange);
+
+    // --------------------------------------------------
+    // Existing Values
+    // --------------------------------------------------
+
+    _gender = widget.signupData.gender;
+    _country = widget.signupData.country;
+    _state = widget.signupData.state;
+    _city = widget.signupData.city;
+  }
+
+  // ==================================================
+  // Focus / Keyboard Handling
+  // ==================================================
+
+  void _handleFocusChange() {
+    if (!mounted) {
+      return;
     }
+
+    final hasFocus =
+        _phoneFocusNode.hasFocus ||
+        _dobFocusNode.hasFocus ||
+        _addressFocusNode.hasFocus ||
+        _pincodeFocusNode.hasFocus;
+
+    if (!hasFocus) {
+      return;
+    }
+
+    // Wait until Flutter has updated the keyboard
+    // and layout before scrolling.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+
+      FocusNode? activeNode;
+
+      if (_phoneFocusNode.hasFocus) {
+        activeNode = _phoneFocusNode;
+      } else if (_dobFocusNode.hasFocus) {
+        activeNode = _dobFocusNode;
+      } else if (_addressFocusNode.hasFocus) {
+        activeNode = _addressFocusNode;
+      } else if (_pincodeFocusNode.hasFocus) {
+        activeNode = _pincodeFocusNode;
+      }
+
+      if (activeNode == null || !activeNode.hasFocus) {
+        return;
+      }
+
+      final context = activeNode.context;
+
+      if (context == null) {
+        return;
+      }
+
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+        alignment: 0.25,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+      );
+    });
   }
 
-  String? selectedGender;
+  // ==================================================
+  // Profile Photo
+  // ==================================================
 
-  final List<String> genders = ["Male", "Female", "Other"];
+  Future<void> _pickProfilePhoto() async {
+    FocusScope.of(context).unfocus();
 
-  void getCities(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      builder: (_) {
-        return ListView(
-          padding: const EdgeInsets.all(10),
-          children: cities.map((city) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: ListTile(
-                tileColor: Colors.grey.shade200,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                title: Text(city),
-                onTap: () {
-                  setState(() {
-                    selectedCity = city;
-                  });
-                  Navigator.pop(context);
-                },
-              ),
-            );
-          }).toList(),
-        );
-      },
-    );
-  }
-
-  void getGenders(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) {
-        return ListView(
-          padding: EdgeInsets.all(10),
-          children: genders.map((gender) {
-            return Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: ListTile(
-                tileColor: Colors.grey.shade200,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                title: Text(gender),
-                onTap: () {
-                  print("Gender Clicked");
-                  setState(() {
-                    selectedGender = gender;
-                  });
-                  Navigator.pop(context);
-                },
-              ),
-            );
-          }).toList(),
-        );
-      },
-    );
-  }
-
-  String? selectedState;
-
-  final List<String> states = [
-    "Gujarat",
-    "Maharashtra",
-    "Rajasthan",
-    "Goa",
-    "Punjab",
-    "Delhi",
-  ];
-
-  void getStates(BuildContext context) {
-    showModalBottomSheet(
+    final source = await showModalBottomSheet<ImageSource>(
       context: context,
       builder: (context) {
-        return ListView(
-          padding: EdgeInsets.all(10),
-          children: states.map((state) {
-            return Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: ListTile(
-                tileColor: Colors.grey.shade200,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                title: Text(state),
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.camera_alt_rounded),
+                title: const Text('Camera'),
                 onTap: () {
-                  print("State Clicked");
-                  setState(() {
-                    selectedState = state;
-                  });
-                  Navigator.pop(context);
+                  Navigator.pop(context, ImageSource.camera);
                 },
               ),
-            );
-          }).toList(),
+              ListTile(
+                leading: const Icon(Icons.photo_library_rounded),
+                title: const Text('Gallery'),
+                onTap: () {
+                  Navigator.pop(context, ImageSource.gallery);
+                },
+              ),
+            ],
+          ),
         );
       },
     );
+
+    if (source == null || !mounted) {
+      return;
+    }
+
+    final image = await _imagePicker.pickImage(source: source);
+
+    if (image == null || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _profileFile = File(image.path);
+
+      _profileFileName = 'profile_image.${image.name.split('.').last}';
+
+      _profileError = null;
+    });
   }
 
-  XFile? selectedImage;
+  // ==================================================
+  // Address Selection
+  // ==================================================
 
-  Future<void> _pickImageFromCamera() async {
-    final ImagePicker picker = ImagePicker();
+  void _handleAddressSelected(SignupAddressModel address) {
+    final pincode = address.pincode?.trim() ?? '';
 
-    final XFile? image = await picker.pickImage(source: ImageSource.camera);
+    setState(() {
+      _country = address.country;
+      _state = address.state;
+      _city = address.city;
 
-    if (image != null) {
+      _addressError = null;
+
+      if (pincode.isEmpty) {
+        _pincodeError = 'Pincode is required';
+      } else if (pincode.length != 6) {
+        _pincodeError = 'Enter a valid 6-digit pincode';
+      } else {
+        _pincodeError = null;
+      }
+    });
+
+    widget.signupData
+      ..address = address.fullAddress
+      ..country = address.country
+      ..state = address.state
+      ..city = address.city
+      ..pincode = address.pincode;
+  }
+
+  // ==================================================
+  // Phone Live Validation
+  // ==================================================
+
+  void _handlePhoneChanged(String value) {
+    if (_phoneError == null) {
+      return;
+    }
+
+    final error = Validators.phone(value);
+
+    if (error == null) {
       setState(() {
-        selectedImage = image;
+        _phoneError = null;
       });
     }
   }
 
-  final ImagePicker _picker = ImagePicker();
+  // ==================================================
+  // Date of Birth Live Validation
+  // ==================================================
+
+  void _handleDateOfBirthChanged(DateTime? date) {
+    if (date == null) {
+      return;
+    }
+
+    final ageError = _validateAge(date);
+
+    setState(() {
+      _dobError = ageError;
+    });
+  }
+
+  // ==================================================
+  // Gender Live Validation
+  // ==================================================
+
+  void _handleGenderChanged(String? value) {
+    setState(() {
+      _gender = value;
+
+      if (value != null && value.trim().isNotEmpty) {
+        _genderError = null;
+      }
+    });
+  }
+
+  // ==================================================
+  // Age Validation
+  // ==================================================
+
+  String? _validateAge(DateTime dateOfBirth) {
+    final today = DateTime.now();
+
+    final eighteenthBirthday = DateTime(
+      today.year - 18,
+      today.month,
+      today.day,
+    );
+
+    if (dateOfBirth.isAfter(eighteenthBirthday)) {
+      return 'You must be at least 18 years old';
+    }
+
+    return null;
+  }
+
+  // ==================================================
+  // Date of Birth Validation
+  // ==================================================
+
+  String? _validateDateOfBirth() {
+    final value = _dobController.text.trim();
+
+    if (value.isEmpty) {
+      return 'Date of birth is required';
+    }
+
+    try {
+      final dateOfBirth = DateTime.parse(value);
+
+      return _validateAge(dateOfBirth);
+    } catch (_) {
+      return 'Enter a valid date of birth';
+    }
+  }
+
+  // ==================================================
+  // Validation
+  // ==================================================
+
+  bool _validatePersonalInformation() {
+    final profileError = _profileFile == null
+        ? 'Profile photo is required'
+        : null;
+
+    final phoneError = Validators.phone(_phoneController.text);
+
+    final dobError = _validateDateOfBirth();
+
+    final genderError = Validators.required(_gender, field: 'Gender');
+
+    final addressError = Validators.required(
+      _addressController.text,
+      field: 'Address',
+    );
+
+    final pincode = _pincodeController.text.trim();
+
+    final pincodeError = pincode.isEmpty
+        ? 'Pincode is required'
+        : pincode.length != 6
+        ? 'Enter a valid 6-digit pincode'
+        : null;
+
+    setState(() {
+      _profileError = profileError;
+      _phoneError = phoneError;
+      _dobError = dobError;
+      _genderError = genderError;
+      _addressError = addressError;
+      _pincodeError = pincodeError;
+    });
+
+    return profileError == null &&
+        phoneError == null &&
+        dobError == null &&
+        genderError == null &&
+        addressError == null &&
+        pincodeError == null;
+  }
+
+  // ==================================================
+  // Validate And Save
+  // ==================================================
+
+  bool validateAndSave() {
+    FocusScope.of(context).unfocus();
+
+    final isValid = _validatePersonalInformation();
+
+    if (!isValid) {
+      return false;
+    }
+
+    widget.signupData
+      ..fullName = _nameController.text.trim()
+      ..email = _emailController.text.trim()
+      ..phone = _phoneController.text.trim()
+      ..dateOfBirth = _dobController.text.trim()
+      ..gender = _gender
+      ..address = _addressController.text.trim()
+      ..country = _country
+      ..state = _state
+      ..city = _city
+      ..pincode = _pincodeController.text.trim();
+
+    return true;
+  }
+
+  // ==================================================
+  // Dispose
+  // ==================================================
 
   @override
   void dispose() {
-    super.didChangeDependencies();
+    _phoneFocusNode.removeListener(_handleFocusChange);
+    _dobFocusNode.removeListener(_handleFocusChange);
+    _addressFocusNode.removeListener(_handleFocusChange);
+    _pincodeFocusNode.removeListener(_handleFocusChange);
 
-    nameController.dispose();
-    emailController.dispose();
-    phoneController.dispose();
-    dobController.dispose();
-    addressController.dispose();
-    stateController.dispose();
-    cityController.dispose();
-    pincodeController.dispose();
+    _phoneFocusNode.dispose();
+    _dobFocusNode.dispose();
+    _addressFocusNode.dispose();
+    _pincodeFocusNode.dispose();
 
-    phoneFocus.dispose();
-    addressFocus.dispose();
-    pincodeFocus.dispose();
+    _nameController.dispose();
+    _emailController.dispose();
+    _phoneController.dispose();
+    _dobController.dispose();
+    _addressController.dispose();
+    _pincodeController.dispose();
 
     super.dispose();
   }
 
-  Future<void> pickFromGallery() async {
-    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
-
-    if (image != null) {
-      setState(() {
-        selectedImage = image;
-      });
-    }
-  }
-
-  Widget _buildOptionItem({
-    required IconData icon,
-
-    required String label,
-
-    required VoidCallback onTap,
-  }) {
-    final theme = Theme.of(context);
-
-    return Material(
-      color: Colors.transparent,
-
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-
-        onTap: onTap,
-
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSize.w(22),
-
-            vertical: AppSize.h(14),
-          ),
-
-          decoration: BoxDecoration(
-            color: theme.brightness == Brightness.dark
-                ? const Color(0xFF172033)
-                : const Color(0xFFF8FAFC),
-
-            borderRadius: BorderRadius.circular(18),
-
-            border: Border.all(
-              color: theme.brightness == Brightness.dark
-                  ? const Color(0xFF243041)
-                  : Colors.grey.shade200,
-            ),
-
-            boxShadow: [
-              BoxShadow(
-                color: theme.brightness == Brightness.dark
-                    ? Colors.black.withOpacity(.18)
-                    : Colors.black.withOpacity(.03),
-
-                blurRadius: 10,
-
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-
-            children: [
-              Container(
-                height: AppSize.w(54),
-
-                width: AppSize.w(54),
-
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withOpacity(.12),
-
-                  shape: BoxShape.circle,
-                ),
-
-                child: Icon(
-                  icon,
-
-                  size: AppSize.sp(26),
-
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-
-              SizedBox(height: AppSize.h(10)),
-
-              Text(
-                label,
-
-                style: TextStyle(
-                  fontSize: AppSize.sp(13),
-
-                  fontWeight: FontWeight.w600,
-
-                  color: theme.brightness == Brightness.dark
-                      ? Colors.white
-                      : const Color(0xFF1F2937),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  String? imageError;
-
-  /// =====================================
-  /// IMAGE PICKER SHEET
-  /// =====================================
-
-  void getOption(BuildContext context) {
-    final theme = Theme.of(context);
-
-    showModalBottomSheet(
-      context: context,
-
-      backgroundColor: Colors.transparent,
-
-      isScrollControlled: true,
-
-      builder: (context) {
-        return Container(
-          margin: EdgeInsets.all(AppSize.w(16)),
-
-          padding: EdgeInsets.fromLTRB(
-            AppSize.w(18),
-
-            AppSize.h(14),
-
-            AppSize.w(18),
-
-            AppSize.h(24),
-          ),
-
-          decoration: BoxDecoration(
-            color: theme.brightness == Brightness.dark
-                ? const Color(0xFF132033)
-                : theme.cardColor,
-
-            borderRadius: BorderRadius.circular(28),
-
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(.18),
-
-                blurRadius: 24,
-
-                offset: const Offset(0, -4),
-              ),
-            ],
-          ),
-
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-
-            children: [
-              /// HANDLE
-              Container(
-                width: AppSize.w(44),
-
-                height: AppSize.h(5),
-
-                decoration: BoxDecoration(
-                  color: theme.brightness == Brightness.dark
-                      ? const Color(0xFF334155)
-                      : Colors.grey.shade300,
-
-                  borderRadius: BorderRadius.circular(100),
-                ),
-              ),
-
-              SizedBox(height: AppSize.h(20)),
-
-              /// TITLE
-              Text(
-                "Upload Profile Photo",
-
-                style: TextStyle(
-                  fontSize: AppSize.sp(17),
-
-                  fontWeight: FontWeight.w700,
-
-                  color: theme.textTheme.bodyLarge?.color,
-                ),
-              ),
-
-              SizedBox(height: AppSize.h(6)),
-
-              Text(
-                "Choose image source",
-
-                style: TextStyle(
-                  fontSize: AppSize.sp(12),
-
-                  color: theme.textTheme.bodySmall?.color,
-                ),
-              ),
-
-              SizedBox(height: AppSize.h(26)),
-
-              /// OPTIONS
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-
-                children: [
-                  /// CAMERA
-                  _buildOptionItem(
-                    icon: Icons.camera_alt_rounded,
-
-                    label: "Camera",
-
-                    onTap: () {
-                      Navigator.pop(context);
-
-                      _pickImageFromCamera();
-                    },
-                  ),
-
-                  /// DIVIDER
-                  Container(
-                    height: AppSize.h(70),
-
-                    width: 1,
-
-                    color: theme.brightness == Brightness.dark
-                        ? const Color(0xFF243041)
-                        : Colors.grey.shade200,
-                  ),
-
-                  /// GALLERY
-                  _buildOptionItem(
-                    icon: Icons.photo_library_rounded,
-
-                    label: "Gallery",
-
-                    onTap: () {
-                      Navigator.pop(context);
-
-                      pickFromGallery();
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  bool validateForm() {
-    setState(() {
-      phoneError = null;
-      dobError = null;
-      genderError = null;
-      addressError = null;
-      stateError = null;
-      cityError = null;
-      pincodeError = null;
-      imageError = null;
-
-      if (selectedImage == null) {
-        imageError = "Profile photo required";
-      }
-
-      if (phoneController.text.trim().isEmpty) {
-        phoneError = "Phone number is required";
-      } else if (phoneController.text.trim().length != 10) {
-        phoneError = "Enter valid phone number";
-      }
-
-      if (dobController.text.trim().isEmpty) {
-        dobError = "Date of birth required";
-      }
-
-      if (selectedGender == null) {
-        genderError = "Select gender";
-      }
-
-      if (addressController.text.trim().isEmpty) {
-        addressError = "Address required";
-      }
-
-      if (selectedState == null) {
-        stateError = "Select state";
-      }
-
-      if (selectedCity == null) {
-        cityError = "Select city";
-      }
-
-      if (pincodeController.text.trim().isEmpty) {
-        pincodeError = "Pincode required";
-      } else if (pincodeController.text.trim().length != 6) {
-        pincodeError = "Enter valid pincode";
-      }
-    });
-
-    return phoneError == null &&
-        dobError == null &&
-        genderError == null &&
-        addressError == null &&
-        stateError == null &&
-        cityError == null &&
-        pincodeError == null;
-  }
+  // ==================================================
+  // Build
+  // ==================================================
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(20),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              GestureDetector(
-                onTap: () {
-                  print("Profile Clicked");
-                  getOption(context);
-                },
-                child: _buildProfileImage(),
-              ),
-              if (imageError != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    imageError!,
-                    style: const TextStyle(
-                      color: Colors.red,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: CustomTextField(
-                  hintText: "Full Name",
-                  // prefixIcon: Icons.person_outline,
-                  controller: nameController,
-                  enabled: false,
-                  // isReadonly: true,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          CustomTextField(
-            hintText: "Email",
-            // isReadonly: true,
-            controller: emailController,
-            enabled: false,
-            // prefixIcon: Icons.email_outlined,
-          ),
-          const SizedBox(height: 2),
-          CustomTextField(
-            hintText: "Phone *",
-            controller: phoneController,
-            // prefixIcon: Icons.phone,
-            errorText: phoneError,
-            maxLength: 10,
-            hideCounter: true,
-            keyboardType: TextInputType.phone,
-            focusNode: phoneFocus,
-            textInputAction: TextInputAction.next,
-            // onFieldSubmitted: (_) {
-            //   FocusScope.of(context).requestFocus(addressFocus);
-            // },
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: CustomTextField(
-                  hintText: "dd/mm/yyyy",
+    AppSize.init(context);
 
-                  errorText: dobError,
-                  // isReadonly: true,
-                  onTap: () => _selectDate(context),
-                  controller: dobController,
-                  // suffixIcon: Icons.calendar_today,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Buildselectfield(
-                  title: selectedGender ?? "Gender",
-                  icon: Icons.person_outline,
-                  onTap: () {
-                    getGenders(context);
-                  },
-                ),
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () {
+        FocusScope.of(context).unfocus();
+      },
+      child: SingleChildScrollView(
+        clipBehavior: Clip.hardEdge,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.fromLTRB(
+          AppSize.w(20),
+          AppSize.h(20),
+          AppSize.w(20),
+          MediaQuery.of(context).viewInsets.bottom + AppSize.h(24),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // ==================================================
+            // Personal Information
+            // ==================================================
+            PersonalInformationSection(
+              nameController: _nameController,
+              emailController: _emailController,
+              phoneController: _phoneController,
+              dateOfBirthController: _dobController,
+
+              // Focus
+              phoneFocusNode: _phoneFocusNode,
+              dobFocusNode: _dobFocusNode,
+
+              gender: _gender,
+
+              profileFile: _profileFile,
+              profileFileName: _profileFileName,
+              profileError: _profileError,
+
+              phoneError: _phoneError,
+              genderError: _genderError,
+              dateOfBirthError: _dobError,
+
+              onPhoneChanged: _handlePhoneChanged,
+
+              onGenderChanged: _handleGenderChanged,
+
+              onProfileTap: _pickProfilePhoto,
+
+              onDateOfBirthChanged: _handleDateOfBirthChanged,
+            ),
+
+            SizedBox(height: AppSize.h(28)),
+
+            // ==================================================
+            // Address Information
+            // ==================================================
+            AddressInformationSection(
+              addressController: _addressController,
+              pincodeController: _pincodeController,
+
+              country: _country,
+              state: _state,
+              city: _city,
+
+              googleApiKey: GoogleApiConstants.placesApiKey,
+
+              onCountryChanged: (value) {
+                setState(() {
+                  _country = value;
+                });
+              },
+
+              onStateChanged: (value) {
+                setState(() {
+                  _state = value;
+                });
+              },
+
+              onCityChanged: (value) {
+                setState(() {
+                  _city = value;
+                });
+              },
+
+              onAddressSelected: _handleAddressSelected,
+            ),
+
+            // ==================================================
+            // Address Error
+            // ==================================================
+            if (_addressError != null) ...[
+              SizedBox(height: AppSize.h(6)),
+
+              Text(
+                _addressError!,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: Colors.red),
               ),
             ],
-          ),
-          CustomTextField(
-            hintText: "House / Street Address",
-            controller: addressController,
-            // maxLine: 4,
-            errorText: addressError,
-            maxLength: 100,
-            hideCounter: true,
-            focusNode: addressFocus,
-            textInputAction: TextInputAction.next,
-            // onFieldSubmitted: (_) {
-            //   FocusScope.of(context).requestFocus(pincodeFocus);
-            // },
-          ),
-          Buildselectfield(
-            title: selectedState ?? "Select State",
-            icon: Icons.map_outlined,
-            onTap: () {
-              getStates(context);
-            },
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Buildselectfield(
-                  title: selectedCity ?? "Select City",
-                  icon: Icons.location_city_outlined,
-                  onTap: () {
-                    getCities(context);
-                  },
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Expanded(
-                  child: CustomTextField(
-                    hintText: "Pincode",
-                    controller: pincodeController,
-                    errorText: pincodeError,
-                    maxLength: 6,
-                    hideCounter: true,
-                    keyboardType: TextInputType.number,
-                    focusNode: pincodeFocus,
-                  ),
-                ),
+
+            // ==================================================
+            // Pincode Error
+            // ==================================================
+            if (_pincodeError != null) ...[
+              SizedBox(height: AppSize.h(6)),
+
+              Text(
+                _pincodeError!,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: Colors.red),
               ),
             ],
-          ),
-        ],
+
+            SizedBox(height: AppSize.h(20)),
+          ],
+        ),
       ),
-    );
-  }
-
-  Widget _buildProfileImage() {
-    return Stack(
-      children: [
-        Container(
-          height: 90,
-          width: 90,
-          decoration: BoxDecoration(
-            color: Colors.grey,
-            borderRadius: BorderRadius.circular(45),
-            border: Border.all(color: Colors.white, width: 2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.5),
-                spreadRadius: 2,
-                blurRadius: 6,
-                offset: Offset(2, 2),
-              ),
-            ],
-          ),
-          child: ClipOval(
-            child: selectedImage != null
-                ? Image.file(
-                    File(selectedImage!.path),
-                    height: 100,
-                    width: 100,
-                    fit: BoxFit.cover,
-                  )
-                : Image.asset("assets/profile/profile.jpg", fit: BoxFit.cover),
-          ),
-        ),
-        Positioned(
-          bottom: 0,
-          right: 0,
-          child: Container(
-            height: 30,
-            width: 30,
-            decoration: BoxDecoration(
-              color: Colors.blue,
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: Colors.white, width: 2),
-            ),
-            child: Icon(
-              Icons.camera_alt_outlined,
-              color: Colors.white,
-              size: 20,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

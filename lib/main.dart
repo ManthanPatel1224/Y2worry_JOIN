@@ -6,6 +6,7 @@ import 'core/app/app_wrapper.dart';
 import 'core/di/injection.dart';
 import 'core/services/local_storage_service.dart';
 import 'core/services/navigation_service.dart';
+import 'core/state/app_provider_container.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_provider.dart';
 
@@ -29,7 +30,8 @@ Future<void> main() async {
   await getIt<LocalStorageService>().init();
 
   runApp(
-    ProviderScope(
+    UncontrolledProviderScope(
+      container: appProviderContainer,
       child: provider.MultiProvider(
         providers: [
           /// Theme

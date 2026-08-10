@@ -34,8 +34,6 @@ class LocalStorageService {
     return value != null && value.isNotEmpty;
   }
 
-  bool get isLoggedIn => hasToken;
-
   Future<void> removeToken() async {
     await _prefs.remove(tokenKey);
   }
@@ -68,7 +66,8 @@ class LocalStorageService {
 
   bool get hasSession => hasToken && hasUser;
 
-  Future<void> logout() async {
+  /// Clears only authentication related data.
+  Future<void> clearSession() async {
     await Future.wait([removeToken(), removeUser()]);
   }
 

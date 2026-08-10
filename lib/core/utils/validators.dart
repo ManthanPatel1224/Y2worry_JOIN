@@ -1,12 +1,29 @@
 class Validators {
   Validators._();
 
-  static final RegExp _emailRegex = RegExp(r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$');
+  static final RegExp _emailRegex =
+  RegExp(r'^[\w\-.]+@([\w-]+\.)+[\w-]{2,4}$');
 
-  static final RegExp _phoneRegex = RegExp(r'^[0-9]{10}$');
+  static final RegExp _phoneRegex =
+  RegExp(r'^[0-9]{10}$');
+
+  static final RegExp _uppercaseRegex =
+  RegExp(r'[A-Z]');
+
+  static final RegExp _lowercaseRegex =
+  RegExp(r'[a-z]');
+
+  static final RegExp _numberRegex =
+  RegExp(r'[0-9]');
+
+  static final RegExp _specialCharacterRegex =
+  RegExp(r'[!@#$%^&*(),.?":{}|<>_\-\\/\[\]+=;`~]');
 
   /// Required Field
-  static String? required(String? value, {String field = 'This field'}) {
+  static String? required(
+      String? value, {
+        String field = 'This field',
+      }) {
     if (value == null || value.trim().isEmpty) {
       return '$field is required';
     }
@@ -53,14 +70,35 @@ class Validators {
     return null;
   }
 
-  /// Password
-  static String? password(String? value, {int minLength = 6}) {
+  /// Strong Password
+  static String? password(
+      String? value, {
+        int minLength = 8,
+      }) {
     final error = required(value, field: 'Password');
 
     if (error != null) return error;
 
-    if (value!.length < minLength) {
+    final password = value!;
+
+    if (password.length < minLength) {
       return 'Password must be at least $minLength characters';
+    }
+
+    if (!_uppercaseRegex.hasMatch(password)) {
+      return 'Password must contain at least one uppercase letter';
+    }
+
+    if (!_lowercaseRegex.hasMatch(password)) {
+      return 'Password must contain at least one lowercase letter';
+    }
+
+    if (!_numberRegex.hasMatch(password)) {
+      return 'Password must contain at least one number';
+    }
+
+    if (!_specialCharacterRegex.hasMatch(password)) {
+      return 'Password must contain at least one special character';
     }
 
     return null;
@@ -71,7 +109,10 @@ class Validators {
     required String? password,
     required String? confirmPassword,
   }) {
-    final error = required(confirmPassword, field: 'Confirm password');
+    final error = required(
+      confirmPassword,
+      field: 'Confirm password',
+    );
 
     if (error != null) return error;
 

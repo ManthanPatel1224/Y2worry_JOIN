@@ -191,7 +191,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
           decoration: InputDecoration(
             hintText: widget.hintText,
-            labelText: widget.labelText ?? widget.hintText,
+            labelText: widget.labelText,
             helperText: widget.helperText,
             errorText: widget.errorText,
             counterText: widget.hideCounter ? '' : null,

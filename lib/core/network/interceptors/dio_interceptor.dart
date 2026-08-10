@@ -2,15 +2,17 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../di/injection.dart';
-import '../../services/local_storage_service.dart';
+import '../../services/session_manager.dart';
 import '../constants/network_constants.dart';
 
 class DioInterceptor extends Interceptor {
+  DioInterceptor();
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     options.headers.addAll(NetworkConstants.defaultHeaders);
 
-    final token = getIt<LocalStorageService>().token;
+    final token = getIt<SessionManager>().token;
 
     if (token != null && token.isNotEmpty) {
       options.headers[NetworkConstants.authorization] =
@@ -29,7 +31,7 @@ class DioInterceptor extends Interceptor {
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     if (kDebugMode) {
-      debugPrint('Success ${response.statusCode}');
+      debugPrint('✅ ${response.statusCode}');
       debugPrint(response.data.toString());
     }
 
@@ -37,14 +39,18 @@ class DioInterceptor extends Interceptor {
   }
 
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) {
+  void onError(DioException err, ErrorInterceptorHandler handler) async {
     if (kDebugMode) {
-      debugPrint('Error ${err.requestOptions.uri}');
+      debugPrint('❌ ${err.requestOptions.uri}');
       debugPrint(err.message);
     }
 
     if (err.response?.statusCode == 401) {
-      // TODO: Clear session and navigate to login.
+      await getIt<SessionManager>().handleSessionExpired();
+
+      handler.reject(err);
+
+      return;
     }
 
     handler.next(err);

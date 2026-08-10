@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/di/injection.dart';
-
 import '../../data/models/dashboard_model.dart';
 import '../../data/repository/home_repository.dart';
 
@@ -16,12 +15,10 @@ final homeProvider = AsyncNotifierProvider<HomeNotifier, DashboardModel>(
 );
 
 class HomeNotifier extends AsyncNotifier<DashboardModel> {
-  late final HomeRepository _repository;
+  HomeRepository get _repository => ref.read(homeRepositoryProvider);
 
   @override
   Future<DashboardModel> build() async {
-    _repository = ref.read(homeRepositoryProvider);
-
     return _repository.getDashboard();
   }
 

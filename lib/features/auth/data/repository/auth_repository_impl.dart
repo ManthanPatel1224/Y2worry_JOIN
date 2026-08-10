@@ -6,10 +6,10 @@ import '../models/user_model.dart';
 import 'auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
+  AuthRepositoryImpl(this._remoteDataSource, this._localStorage);
+
   final AuthRemoteDataSource _remoteDataSource;
   final LocalStorageService _localStorage;
-
-  AuthRepositoryImpl(this._remoteDataSource, this._localStorage);
 
   @override
   Future<ApiResponse<LoginResponseModel>> login({
@@ -54,7 +54,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> clearSession() async {
-    await _localStorage.logout();
+    await _localStorage.clearSession();
   }
 
   @override

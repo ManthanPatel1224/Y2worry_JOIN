@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/di/injection.dart';
+import '../../../../core/services/session_manager.dart';
 import '../../data/models/user_model.dart';
 import '../../data/repository/auth_repository.dart';
 
 class AuthViewModel extends ChangeNotifier {
+  AuthViewModel(this._repository);
+
   final AuthRepository _repository;
 
-  AuthViewModel(this._repository);
+  late final SessionManager _sessionManager = getIt<SessionManager>();
 
   bool _isLoading = false;
   String? _error;
@@ -18,9 +22,9 @@ class AuthViewModel extends ChangeNotifier {
 
   UserModel? get user => _user;
 
-  bool get hasSession => _repository.hasSession;
+  bool get hasSession => _sessionManager.hasSession;
 
-  String? get token => _repository.getToken();
+  String? get token => _sessionManager.token;
 
   bool get isLoggedIn => hasSession && _user != null;
 
@@ -38,8 +42,11 @@ class AuthViewModel extends ChangeNotifier {
       );
 
       if (response.isSuccess && response.hasData) {
-        await updateUser(response.data!.user);
-        _error = null;
+        _user = response.data!.user;
+
+        await _sessionManager.onLoginSuccess();
+
+        notifyListeners();
 
         return true;
       }
@@ -59,8 +66,6 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    await _repository.clearSession();
-
     _user = null;
     _error = null;
 
@@ -68,29 +73,17 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<bool> restoreSession() async {
-    if (!_repository.hasSession) {
+    final restored = await _sessionManager.restoreSession();
+
+    if (!restored) {
       _user = null;
+
       notifyListeners();
+
       return false;
     }
 
     _user = _repository.getCurrentUser();
-    _error = null;
-
-    final user = _repository.getCurrentUser();
-
-    if (user == null) {
-      await _repository.clearSession();
-
-      _user = null;
-
-      notifyListeners();
-
-      return false;
-    }
-
-    _user = user;
-    _error = null;
 
     notifyListeners();
 
@@ -109,6 +102,7 @@ class AuthViewModel extends ChangeNotifier {
     if (_error == null) return;
 
     _error = null;
+
     notifyListeners();
   }
 
@@ -116,6 +110,7 @@ class AuthViewModel extends ChangeNotifier {
     if (_isLoading == value) return;
 
     _isLoading = value;
+
     notifyListeners();
   }
 }

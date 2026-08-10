@@ -9,12 +9,16 @@ class ErrorState extends StatelessWidget {
     required this.message,
     this.buttonText = "Retry",
     this.onRetry,
+    this.icon = Icons.error_outline_rounded,
   });
 
   final String title;
   final String message;
   final String buttonText;
   final VoidCallback? onRetry;
+
+  /// Icon displayed above the title.
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -33,11 +37,7 @@ class ErrorState extends StatelessWidget {
                 color: theme.colorScheme.errorContainer,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.error_outline_rounded,
-                size: 42,
-                color: theme.colorScheme.error,
-              ),
+              child: Icon(icon, size: 42, color: theme.colorScheme.error),
             ),
 
             const SizedBox(height: AppSpacing.xl),

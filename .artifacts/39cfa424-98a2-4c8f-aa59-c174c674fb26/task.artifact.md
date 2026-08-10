@@ -1,0 +1,13 @@
+- [x] Create implementation plan
+- [x] Create slots widgets
+    - [x] Create `slots_header.dart`
+    - [x] Create `availability_form.dart`
+    - [x] Create `availability_type_selector.dart`
+    - [x] Create `slot_time_selector.dart`
+    - [x] Create `generated_slot_selector.dart`
+    - [x] Create `slot_statistics.dart`
+    - [x] Create `regular_slots_section.dart`
+    - [x] Create `weekly_slots_section.dart`
+    - [x] Create `custom_date_slots_section.dart`
+- [x] Verify files existence
+- [x] Create walkthrough

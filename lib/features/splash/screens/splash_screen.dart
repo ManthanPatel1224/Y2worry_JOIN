@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../../../core/utils/app_size.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../auth/presentation/viewmodels/auth_viewModel.dart';
 import '../viewmodels/splash_viewModel.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -19,7 +18,6 @@ class _SplashScreenState extends State<SplashScreen>
   late AnimationController _controller;
 
   late Animation<double> _fadeAnimation;
-
   late Animation<double> _scaleAnimation;
 
   @override
@@ -50,9 +48,8 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _initialize() async {
     final splash = context.read<SplashViewModel>();
-    final auth = context.read<AuthViewModel>();
 
-    final route = await splash.initializeApp(auth);
+    final route = await splash.initializeApp();
 
     if (!mounted) return;
 
@@ -77,8 +74,7 @@ class _SplashScreenState extends State<SplashScreen>
         statusBarBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xff2572BC),
-
+        backgroundColor: const Color(0xFF2572BC),
         body: SafeArea(
           child: Center(
             child: FadeTransition(
@@ -140,17 +136,17 @@ class _SplashScreenState extends State<SplashScreen>
 
                     const SizedBox(height: 8),
 
-                    Text(
+                    const Text(
                       "Version 1.0.0",
                       style: TextStyle(color: Colors.white54, fontSize: 11),
                     ),
 
                     SizedBox(height: AppSize.h(8)),
 
-                    SizedBox(
+                    const SizedBox(
                       height: 30,
                       width: 30,
-                      child: const CircularProgressIndicator(
+                      child: CircularProgressIndicator(
                         strokeWidth: 2.8,
                         color: Colors.white,
                       ),

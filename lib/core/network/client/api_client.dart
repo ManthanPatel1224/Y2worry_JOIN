@@ -15,7 +15,7 @@ class ApiClient {
           responseType: ResponseType.json,
           headers: NetworkConstants.defaultHeaders,
           validateStatus: (status) {
-            return status != null && status < 500;
+            return status != null && status >= 200 && status < 300;
           },
         ),
       ) {

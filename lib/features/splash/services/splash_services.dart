@@ -1,28 +1,14 @@
-import '../../../core/services/local_storage_service.dart';
-import '../../../routes/app_route.dart';
+import '../../../core/services/session_manager.dart';
 
 class SplashService {
-  final LocalStorageService _localStorage;
+  SplashService(this._sessionManager);
 
-  SplashService(this._localStorage);
+  final SessionManager _sessionManager;
 
   Future<String> getInitialRoute() async {
-    // Keep the splash visible long enough for the animation.
-    await Future.delayed(
-      const Duration(seconds: 2),
-    );
+    // Keep splash visible long enough for animation.
+    await Future.delayed(const Duration(seconds: 2));
 
-    /// First App Launch
-    if (_localStorage.isFirstLaunch) {
-      return AppRoutes.intro;
-    }
-
-    /// Existing Session
-    if (_localStorage.hasSession) {
-      return AppRoutes.main;
-    }
-
-    /// Login
-    return AppRoutes.login;
+    return _sessionManager.getInitialRoute();
   }
 }

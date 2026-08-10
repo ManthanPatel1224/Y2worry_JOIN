@@ -59,6 +59,8 @@ class _LoginScreenState extends State<LoginScreen> {
     } else {
       AppMessage.error(context, authViewModel.error ?? "Something went wrong");
     }
+
+
   }
 
   @override

@@ -13,22 +13,39 @@ class ApiException implements Exception {
   factory ApiException.fromDio(DioException error) {
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
-        return const ApiException('Connection timed out. Please try again.');
+        return const ApiException(
+          'Connection timed out. Please try again.',
+        );
 
       case DioExceptionType.sendTimeout:
-        return const ApiException('Request timed out. Please try again.');
+        return const ApiException(
+          'Request timed out. Please try again.',
+        );
 
       case DioExceptionType.receiveTimeout:
-        return const ApiException('Server took too long to respond.');
+        return const ApiException(
+          'Server took too long to respond.',
+        );
+
+      case DioExceptionType.transformTimeout:
+        return const ApiException(
+          'Data processing timed out. Please try again.',
+        );
 
       case DioExceptionType.badCertificate:
-        return const ApiException('Security certificate error.');
+        return const ApiException(
+          'Security certificate error.',
+        );
 
       case DioExceptionType.cancel:
-        return const ApiException('Request cancelled.');
+        return const ApiException(
+          'Request cancelled.',
+        );
 
       case DioExceptionType.connectionError:
-        return const ApiException('No internet connection.');
+        return const ApiException(
+          'No internet connection.',
+        );
 
       case DioExceptionType.badResponse:
         return _handleStatusCode(
@@ -38,10 +55,14 @@ class ApiException implements Exception {
 
       case DioExceptionType.unknown:
         if (error.error is SocketException) {
-          return const ApiException('No internet connection.');
+          return const ApiException(
+            'No internet connection.',
+          );
         }
 
-        return const ApiException('Something went wrong. Please try again.');
+        return const ApiException(
+          'Something went wrong. Please try again.',
+        );
     }
   }
 

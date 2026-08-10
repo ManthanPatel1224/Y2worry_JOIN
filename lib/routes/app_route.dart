@@ -8,9 +8,13 @@ class AppRoutes {
 
   static const signup = "/signup";
 
+  static const signupPersonal = "/signuppersonal";
+
   static const profileCompletion =
       "/profileCompletion";
 
   static const main = "/main";
+
+  static const slots = "/slots";
 
 }
